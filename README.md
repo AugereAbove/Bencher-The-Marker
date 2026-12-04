@@ -14,7 +14,7 @@ Compare models
 
 I need coffee
 
-*[Insert GIF of DJ Khaled twerking underwater]*
+![Underwater dancing](assets/readme.gif)
 
 ---
 

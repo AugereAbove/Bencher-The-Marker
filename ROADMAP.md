@@ -1,0 +1,66 @@
+# Roadmap
+
+## Current slice and next increments
+
+Session 1 establishes local saved-response grading, strict validation, reproducible
+reports, conditional intervals, taxonomy annotations and the external session gate.
+It does not establish a universal evaluation platform. Work stays incremental.
+
+Next: add CI, source/documentation conformance checks and input-schema documentation;
+verify installation on Linux and Windows. Then introduce condition manifests and
+missing/failed-attempt accounting before designing one execution adapter.
+
+## Remaining session planning
+
+The budget is 27 working sessions, including the first slice. This allocation is
+provisional and must change in response to evidence.
+
+| Sessions | Intended focus | Required evidence |
+| --- | --- | --- |
+| 2–5 | Conformance, conditions, one execution adapter and isolation | Installation and end-to-end failure tests |
+| 6–10 | Adapter contract and selected local/subscription CLI implementations | Official docs, authentication/billing checks, capability negotiation |
+| 11–14 | Forge generators and deterministic/property verifiers | Independent references and adversarial grader fixtures |
+| 15–18 | Paired comparisons, bootstrap, calibration and reliability | Published references, numerical fixtures and design assumptions |
+| 19–22 | Meta validity, contamination and release gates | Measured grader errors and sampling/difficulty review |
+| 23–25 | Studio, registry/index and SDK/protocol usability | Functional workflows and privacy checks |
+| 26–27 | Reproducibility audit, coverage debt and release readiness | Verified acceptance matrix and disclosed gaps |
+
+Session limits do not establish that all research questions can be resolved. Do not
+declare capabilities complete solely to meet the deadline. Prefer one small coherent
+increment per active session; random commit targets do not justify expanding scope.
+
+## Adapter backlog
+
+All entries are planned and unimplemented. Verify official documentation before each
+integration. Discover existing authentication without logging credentials; prefer
+permitted subscription execution. Billing uncertainty requires explicit authorization.
+Never silently fall back to paid API credits.
+
+- Codex CLI, Claude Code, Command Code and OpenCode.
+- Qwen Code, GitHub Copilot CLI and Cursor CLI.
+- Ollama, LM Studio, llama.cpp and vLLM.
+- Hugging Face Transformers, proprietary APIs and OpenAI-compatible endpoints.
+- User-defined harnesses.
+
+Adapters require installation, authentication and model discovery; capability
+negotiation; structured parsing; rate-limit handling; checkpointing; and telemetry.
+Distinguish local inference from cloud-backed CLI execution in reports.
+
+## Scientific and security backlog
+
+Planned statistics: paired tests, effect sizes, multiple-comparison corrections,
+hierarchical bootstrap, power analysis, item response theory, inter-rater agreement,
+test-retest reliability, calibration and ranking stability. Implement each against
+explicit experimental designs and independent numerical references.
+
+Planned generators: synthetic languages, mathematical systems, fictional worlds,
+causal environments, databases, software environments and organizations. Ground truth
+needs independent verification and shortcut/contamination analysis.
+
+Grading tiers: deterministic, property-based, independently calibrated model judges,
+then human adjudication. Preserve uncertainty and disagreement.
+
+Execution needs filesystem/network restrictions, timeouts, resource bounds, credential
+protection and fixture isolation before accepting untrusted code. Meta must investigate
+construct/predictive validity, accuracy, contamination, difficulty, redundancy,
+shortcuts, sampling, reproducibility and ranking instability.

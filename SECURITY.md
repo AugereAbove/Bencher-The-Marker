@@ -1,0 +1,30 @@
+# Security and privacy
+
+The evaluator reads local JSON and executes no model text, plugins, shell commands
+or contributed graders. It makes no provider requests and reads no credentials.
+Inputs have byte/list bounds and strict schemas. These are input controls, not
+operating-system CPU, memory, filesystem or network isolation.
+
+Do not use this evaluator to execute untrusted code. No model execution sandbox
+exists. Before harness execution, implement filesystem/network restrictions,
+deadlines, resource limits, credential boundaries and separate grader permissions.
+Hidden fixtures must never enter evaluated-system inputs.
+
+Store private datasets and answer keys outside public repositories and future model
+workspaces. Separate answer-key files support separation but do not enforce permissions.
+Test answers in this repository are public software fixtures.
+
+Reports omit prompts, responses, answers and local paths. Normal validation and
+filesystem errors use fixed messages. Task, dataset, capability, system and condition
+identifiers remain visible: never put sensitive text in identifiers. Review before
+sharing. Hashes establish byte identity but may enable guessing low-entropy material;
+keep reports private where necessary.
+
+Encryption, report signing, authentication and secure deletion are not implemented.
+Private files inherit local operating-system protections. Reports use flushed temporary
+files and exclusive hard links; unsupported filesystems fail without overwrite fallback.
+
+Development tools invoke Git for accounting. State belongs outside the repository.
+A crash may leave an external lock or temporary file; inspect running processes before
+cleanup. Do not post credentials or sensitive fixtures in public issues. Use the owner's
+available private contact channel; automated private intake is not configured.

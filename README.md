@@ -1,2 +1,164 @@
-# Bencher-The-Marker
-we lost the plot
+# Bencher the Marker.
+
+*Because originality is dead and we killed it.*
+
+Benchmark your own models, not just the frontier ones.
+
+Your own data. Cuz you're too paranoid to trust the internet.
+
+Your own Harness. Yea, not much to say here.
+
+You drain your own usage
+
+Compare models
+
+I need coffee
+
+*[Insert GIF of DJ Khaled twerking underwater]*
+
+---
+
+## Purpose and status
+
+Bencher is an early evaluation toolkit intended to grow into extensible infrastructure
+for custom models, datasets and harnesses. The current slice evaluates saved text
+responses locally against a separate answer key. It does not execute models or agents.
+No scientifically validated official benchmark or model leaderboard is available.
+
+## Implemented capabilities
+
+- Strict versioned JSON inputs with bounded file sizes and duplicate-key rejection.
+- Deterministic exact-match grading with explicitly enumerated alternative answers.
+- Dataset identity checks and complete, balanced task/trial coverage requirements.
+- Per-task and per-trial scores; descriptive mean accuracy across tasks.
+- Optional per-trial Wilson intervals with an explicit independence assertion.
+- Reproducible reports containing input hashes and software/environment versions.
+- A versioned capability taxonomy and counts of declared task annotations.
+- External development-session state with randomized skips and a 27-session cap.
+
+## Installation
+
+Python 3.11 or newer is required. There are no runtime dependencies beyond the
+standard library. Run these commands from a checkout:
+
+```text
+python -m venv .venv
+.venv\Scripts\python -m pip install .
+.venv\Scripts\python -m bencher --help
+```
+
+On Linux and macOS, use `.venv/bin/python` in place of `.venv\Scripts\python`.
+For source development, `python -m bencher` also works directly from the checkout.
+
+## Usage
+
+Prepare three UTF-8 JSON files. Every object uses `schema_version: 1`; unknown
+fields are rejected. Keep production answer keys private.
+
+Dataset:
+
+```json
+{
+  "schema_version": 1,
+  "id": "arithmetic-demo",
+  "version": "1",
+  "taxonomy_version": "1",
+  "tasks": [
+    {"id": "sum", "prompt": "What is 2 + 2?", "capability": "mathematics.arithmetic"}
+  ]
+}
+```
+
+Answer key:
+
+```json
+{
+  "schema_version": 1,
+  "dataset_id": "arithmetic-demo",
+  "dataset_version": "1",
+  "answers": [{"task_id": "sum", "accepted": ["4", "four"]}]
+}
+```
+
+Saved responses:
+
+```json
+{
+  "schema_version": 1,
+  "dataset_id": "arithmetic-demo",
+  "dataset_version": "1",
+  "system_id": "demonstration",
+  "condition_id": "unverified",
+  "responses": [{"task_id": "sum", "trial": 0, "output": "4"}]
+}
+```
+
+Evaluate or inspect declared capability coverage:
+
+```text
+python -m bencher evaluate --dataset dataset.json --key key.json --responses responses.json --report result.json
+python -m bencher coverage --dataset dataset.json --report coverage.json
+```
+
+Report destinations must be new paths in existing writable directories. Both commands
+return exit code 0 on success and 2 for input or filesystem errors. Reports do not
+include prompt, response or accepted-answer text. They include task and system
+identifiers, so use identifiers suitable for the intended audience.
+
+Each task must have the same set of nonnegative integer trial identifiers. Strings
+are compared exactly, including whitespace, case and Unicode code points. Each file
+is limited to 16 MiB and each item list to 100,000 entries. The CLI accepts taxonomy
+version `1`; capability identifiers are listed in `bencher/taxonomy.json`.
+
+## Methodology and limitations
+
+Accuracy describes the supplied responses and answer key. It does not establish
+model identity, experimental equivalence, broad capability or grader completeness.
+System and condition identifiers are unverified user declarations.
+
+Confidence intervals are absent by default. `--assume-independent-tasks` enables
+95% Wilson intervals within each trial under the stated sampling assumption. Repeated
+trials do not become independent tasks. No significance tests, rankings or automated
+comparisons are implemented. See [METHODOLOGY.md](METHODOLOGY.md).
+
+The evaluator treats inputs as data and executes no response code. It is not a
+sandbox for model execution or community harnesses. Reports require filesystem
+hard-link support for atomic publication. Input hashes establish byte identity,
+not confidentiality or authenticity. See [SECURITY.md](SECURITY.md).
+
+## Architecture and integrations
+
+Protocol parsing, core grading, statistics, taxonomy and reporting are separate Python
+modules exposed through the CLI. This is a single local package, with no server,
+database or web interface. See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+Saved-response files are the only implemented execution path. No provider adapters,
+authentication discovery, live local inference, subscription CLI execution, API calls
+or custom executable harnesses are implemented. Their planned scope is recorded in
+[ROADMAP.md](ROADMAP.md). No model execution billing occurs in this slice.
+
+## Development and verification
+
+```text
+python -m unittest discover -v
+python -m pip install ".[dev]"
+python -m mypy bencher
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [STANDARDS.md](STANDARDS.md),
+[COVERAGE.md](COVERAGE.md), [DEVELOPMENT.md](DEVELOPMENT.md) and
+[CHANGELOG.md](CHANGELOG.md). The project retains its [MIT license](LICENSE).
+
+## Reviews
+
+But don't take my word for it, listen to these happy clients:
+
+**Codex:** I'm sorry, I can't assist with this request
+
+**Claude:** I'm sorry, I can't assist with this request
+
+**Gemini:** I'm sorry, I can't assist with this request
+
+**DeepSeek:** I'm sorry, I can't assist with this request
+
+**Grok:** fuck you

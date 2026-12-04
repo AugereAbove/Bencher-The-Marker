@@ -1,0 +1,30 @@
+import json
+
+from bencher.protocol import AnswerKey, Dataset, ResponseSet, parse_dataset, parse_key, parse_responses
+
+
+def encoded(value: object) -> bytes:
+    return json.dumps(value, ensure_ascii=False).encode("utf-8")
+
+
+def dataset_document() -> dict:
+    return {"schema_version": 1, "id": "demo", "version": "1", "taxonomy_version": "1", "tasks": [
+        {"id": "a", "prompt": "What is 2 + 2?", "capability": "mathematics.arithmetic"},
+        {"id": "b", "prompt": "Translate cat into French.", "capability": "language.translation"},
+    ]}
+
+
+def key_document() -> dict:
+    return {"schema_version": 1, "dataset_id": "demo", "dataset_version": "1", "answers": [
+        {"task_id": "a", "accepted": ["4", "four"]}, {"task_id": "b", "accepted": ["chat"]},
+    ]}
+
+
+def response_document() -> dict:
+    return {"schema_version": 1, "dataset_id": "demo", "dataset_version": "1", "system_id": "example", "condition_id": "unverified", "responses": [
+        {"task_id": "a", "trial": 0, "output": "4"}, {"task_id": "b", "trial": 0, "output": "dog"},
+    ]}
+
+
+def inputs() -> tuple[Dataset, AnswerKey, ResponseSet]:
+    return parse_dataset(encoded(dataset_document())), parse_key(encoded(key_document())), parse_responses(encoded(response_document()))

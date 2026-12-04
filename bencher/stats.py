@@ -1,0 +1,75 @@
+from dataclasses import dataclass
+import math
+from statistics import NormalDist, fmean
+
+from bencher.core import Evaluation
+
+
+@dataclass(frozen=True)
+class Interval:
+    method: str
+    confidence: float
+    lower: float
+    upper: float
+    sampling_unit: str
+    assumption: str
+
+
+@dataclass(frozen=True)
+class TaskSummary:
+    task_id: str
+    trials: int
+    passes: int
+    accuracy: float
+
+
+@dataclass(frozen=True)
+class TrialSummary:
+    trial: int
+    tasks: int
+    passes: int
+    accuracy: float
+    interval: Interval | None
+
+
+@dataclass(frozen=True)
+class Summary:
+    task_count: int
+    trial_count: int
+    response_count: int
+    macro_task_accuracy: float
+    tasks: tuple[TaskSummary, ...]
+    trials: tuple[TrialSummary, ...]
+
+
+def wilson(passes: int, total: int, confidence: float = 0.95) -> Interval:
+    if type(passes) is not int or type(total) is not int or total <= 0 or not 0 <= passes <= total:
+        raise ValueError("invalid binomial counts")
+    if isinstance(confidence, bool) or not math.isfinite(confidence) or not 0 < confidence < 1:
+        raise ValueError("confidence must be finite and between zero and one")
+    quantile = NormalDist().inv_cdf((1 + confidence) / 2)
+    squared = quantile * quantile
+    proportion = passes / total
+    denominator = 1 + squared / total
+    center = (proportion + squared / (2 * total)) / denominator
+    radius = quantile * math.sqrt(proportion * (1 - proportion) / total + squared / (4 * total * total)) / denominator
+    return Interval("wilson-score", confidence, max(0.0, center - radius), min(1.0, center + radius), "task within one trial", "independent tasks sampled from a common target population")
+
+
+def summarize(evaluation: Evaluation, assume_independent_tasks: bool = False) -> Summary:
+    by_task: dict[str, list[bool]] = {}
+    by_trial: dict[int, list[bool]] = {}
+    for score in evaluation.scores:
+        by_task.setdefault(score.task_id, []).append(score.passed)
+        by_trial.setdefault(score.trial, []).append(score.passed)
+    if not by_task:
+        raise ValueError("cannot summarize an empty evaluation")
+    tasks = tuple(
+        TaskSummary(task_id, len(values), sum(values), sum(values) / len(values))
+        for task_id, values in sorted(by_task.items())
+    )
+    trials = tuple(
+        TrialSummary(trial, len(values), sum(values), sum(values) / len(values), wilson(sum(values), len(values)) if assume_independent_tasks else None)
+        for trial, values in sorted(by_trial.items())
+    )
+    return Summary(len(tasks), len(trials), len(evaluation.scores), fmean(task.accuracy for task in tasks), tasks, trials)

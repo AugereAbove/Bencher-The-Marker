@@ -1,0 +1,56 @@
+from dataclasses import asdict
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import tempfile
+
+from bencher import __version__
+from bencher.core import Evaluation, GRADER_VERSION
+from bencher.stats import summarize
+
+
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def build_report(evaluation: Evaluation, dataset_bytes: bytes, key_bytes: bytes, response_bytes: bytes, assume_independent_tasks: bool = False) -> bytes:
+    document = {
+        "schema_version": 1,
+        "release_status": "experimental",
+        "execution": "saved-responses-only",
+        "dataset": {"id": evaluation.dataset.id, "version": evaluation.dataset.version, "taxonomy_version": evaluation.dataset.taxonomy_version},
+        "system_id": evaluation.system_id,
+        "condition_id": evaluation.condition_id,
+        "identity_verified": False,
+        "conditions_verified": False,
+        "grader": GRADER_VERSION,
+        "provenance": {
+            "dataset_sha256": sha256(dataset_bytes),
+            "answer_key_sha256": sha256(key_bytes),
+            "responses_sha256": sha256(response_bytes),
+            "bencher_version": __version__,
+            "python_version": platform.python_version(),
+            "platform": platform.system(),
+        },
+        "assume_independent_tasks": assume_independent_tasks,
+        "summary": asdict(summarize(evaluation, assume_independent_tasks)),
+        "scores": [asdict(score) for score in evaluation.scores],
+    }
+    encoded = json.dumps(document, sort_keys=True, ensure_ascii=True, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    document["report_id"] = sha256(encoded)
+    return (json.dumps(document, sort_keys=True, ensure_ascii=True, allow_nan=False, indent=2) + "\n").encode("utf-8")
+
+
+def write_report(path: Path, data: bytes) -> None:
+    descriptor, name = tempfile.mkstemp(prefix=".bencher-", suffix=".tmp", dir=path.parent)
+    temporary = Path(name)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(temporary, path)
+    finally:
+        temporary.unlink()

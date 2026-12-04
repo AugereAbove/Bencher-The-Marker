@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -12,11 +12,17 @@ readme = "README.md"
 authors = [{name = "Bencher-The-Marker"}]
 dependencies = []
 
+[project.optional-dependencies]
+dev = ["mypy==2.3.1"]
+
 [project.scripts]
 bencher = "bencher.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["bencher*"]
+
+[tool.setuptools.package-data]
+bencher = ["taxonomy.json"]
 
 [tool.mypy]
 python_version = "3.11"

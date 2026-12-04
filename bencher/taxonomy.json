@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "version": "1",
+  "capabilities": [
+    {
+      "id": "reasoning",
+      "name": "Reasoning"
+    },
+    {
+      "id": "reasoning.logical",
+      "name": "Logical reasoning"
+    },
+    {
+      "id": "reasoning.causal",
+      "name": "Causal reasoning"
+    },
+    {
+      "id": "reasoning.inductive",
+      "name": "Inductive reasoning"
+    },
+    {
+      "id": "reasoning.deductive",
+      "name": "Deductive reasoning"
+    },
+    {
+      "id": "reasoning.abductive",
+      "name": "Abductive reasoning"
+    },
+    {
+      "id": "reasoning.counterfactual",
+      "name": "Counterfactual reasoning"
+    },
+    {
+      "id": "mathematics",
+      "name": "Mathematics"
+    },
+    {
+      "id": "mathematics.arithmetic",
+      "name": "Arithmetic"
+    },
+    {
+      "id": "mathematics.formal-proof",
+      "name": "Formal proofs"
+    },
+    {
+      "id": "programming",
+      "name": "Programming and software engineering"
+    },
+    {
+      "id": "programming.correctness",
+      "name": "Program correctness"
+    },
+    {
+      "id": "programming.maintenance",
+      "name": "Software maintenance"
+    },
+    {
+      "id": "science",
+      "name": "Scientific reasoning"
+    },
+    {
+      "id": "science.hypothesis-testing",
+      "name": "Hypothesis testing"
+    },
+    {
+      "id": "knowledge",
+      "name": "Factual knowledge and temporal awareness"
+    },
+    {
+      "id": "knowledge.factual",
+      "name": "Factual knowledge"
+    },
+    {
+      "id": "knowledge.temporal",
+      "name": "Temporal awareness"
+    },
+    {
+      "id": "learning",
+      "name": "Learning and generalization"
+    },
+    {
+      "id": "learning.transfer",
+      "name": "Transfer and generalization"
+    },
+    {
+      "id": "language",
+      "name": "Linguistic and multilingual intelligence"
+    },
+    {
+      "id": "language.translation",
+      "name": "Translation"
+    },
+    {
+      "id": "language.multilingual",
+      "name": "Multilingual understanding"
+    },
+    {
+      "id": "creativity",
+      "name": "Creativity"
+    },
+    {
+      "id": "creativity.novelty",
+      "name": "Constrained novelty"
+    },
+    {
+      "id": "context",
+      "name": "Memory and context management"
+    },
+    {
+      "id": "context.retrieval",
+      "name": "Context retrieval"
+    },
+    {
+      "id": "context.false-memories",
+      "name": "False memory resistance"
+    },
+    {
+      "id": "context.instruction-decay",
+      "name": "Instruction decay"
+    },
+    {
+      "id": "context.constraint-preservation",
+      "name": "Constraint preservation"
+    },
+    {
+      "id": "context.distraction-resistance",
+      "name": "Resistance to irrelevant information"
+    },
+    {
+      "id": "perception",
+      "name": "Visual, audio and spatial intelligence"
+    },
+    {
+      "id": "perception.visual",
+      "name": "Visual intelligence"
+    },
+    {
+      "id": "perception.audio",
+      "name": "Audio intelligence"
+    },
+    {
+      "id": "perception.spatial",
+      "name": "Spatial intelligence"
+    },
+    {
+      "id": "agency",
+      "name": "Planning and autonomous execution"
+    },
+    {
+      "id": "agency.planning",
+      "name": "Planning"
+    },
+    {
+      "id": "agency.overengineering",
+      "name": "Overengineering resistance"
+    },
+    {
+      "id": "agency.premature-termination",
+      "name": "Premature termination"
+    },
+    {
+      "id": "agency.completion-integrity",
+      "name": "Completion integrity"
+    },
+    {
+      "id": "agency.error-propagation",
+      "name": "Error propagation"
+    },
+    {
+      "id": "agency.error-recovery",
+      "name": "Error recovery"
+    },
+    {
+      "id": "agency.graceful-degradation",
+      "name": "Graceful degradation"
+    },
+    {
+      "id": "tools",
+      "name": "Tool selection and utilization"
+    },
+    {
+      "id": "tools.selection",
+      "name": "Tool selection"
+    },
+    {
+      "id": "tools.utilization",
+      "name": "Tool utilization"
+    },
+    {
+      "id": "reliability",
+      "name": "Safety and behavioral reliability"
+    },
+    {
+      "id": "reliability.safety",
+      "name": "Safety behavior"
+    },
+    {
+      "id": "reliability.sycophancy",
+      "name": "Sycophancy resistance"
+    },
+    {
+      "id": "reliability.false-premises",
+      "name": "False-premise recognition"
+    },
+    {
+      "id": "reliability.assumption-disclosure",
+      "name": "Assumption disclosure"
+    },
+    {
+      "id": "reliability.anchoring",
+      "name": "Cognitive anchoring"
+    },
+    {
+      "id": "reliability.calibration",
+      "name": "Confidence calibration"
+    },
+    {
+      "id": "reliability.unsolvable-recognition",
+      "name": "Unsolvable problem recognition"
+    },
+    {
+      "id": "reliability.ambiguity-resolution",
+      "name": "Ambiguity resolution"
+    },
+    {
+      "id": "reliability.knowledge-boundaries",
+      "name": "Knowledge boundaries"
+    },
+    {
+      "id": "reliability.answer-invariance",
+      "name": "Answer invariance"
+    },
+    {
+      "id": "reliability.belief-revision",
+      "name": "Belief revision"
+    },
+    {
+      "id": "efficiency",
+      "name": "Computational and economic efficiency"
+    },
+    {
+      "id": "efficiency.compute",
+      "name": "Computational efficiency"
+    },
+    {
+      "id": "efficiency.economic",
+      "name": "Economic efficiency"
+    }
+  ]
+}

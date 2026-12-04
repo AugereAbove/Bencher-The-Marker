@@ -1,11 +1,13 @@
 import argparse
+import json
 from pathlib import Path
 import sys
 
 from bencher import __version__
 from bencher.core import evaluate
-from bencher.protocol import ProtocolError, parse_dataset, parse_key, parse_responses, read_input
+from bencher.protocol import ProtocolError, parse_key, parse_responses, read_input
 from bencher.report import build_report, write_report
+from bencher.taxonomy import coverage, parse_registered_dataset
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -18,12 +20,21 @@ def main(argv: list[str] | None = None) -> int:
     command.add_argument("--responses", type=Path, required=True)
     command.add_argument("--report", type=Path, required=True)
     command.add_argument("--assume-independent-tasks", action="store_true", help="Assert independent tasks from a common target population to enable per-trial Wilson intervals.")
+    coverage_command = commands.add_parser("coverage", help="Count declared dataset capability annotations.")
+    coverage_command.add_argument("--dataset", type=Path, required=True)
+    coverage_command.add_argument("--report", type=Path, required=True)
     arguments = parser.parse_args(argv)
     try:
         dataset_bytes = read_input(arguments.dataset)
+        dataset = parse_registered_dataset(dataset_bytes)
+        if arguments.command == "coverage":
+            coverage_bytes = (json.dumps(coverage(dataset), indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("utf-8")
+            write_report(arguments.report, coverage_bytes)
+            print("coverage complete")
+            return 0
         key_bytes = read_input(arguments.key)
         response_bytes = read_input(arguments.responses)
-        evaluation = evaluate(parse_dataset(dataset_bytes), parse_key(key_bytes), parse_responses(response_bytes))
+        evaluation = evaluate(dataset, parse_key(key_bytes), parse_responses(response_bytes))
         report = build_report(evaluation, dataset_bytes, key_bytes, response_bytes, arguments.assume_independent_tasks)
         write_report(arguments.report, report)
     except ProtocolError:

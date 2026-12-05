@@ -5,7 +5,7 @@ conformance evidence. Current tests cover only the mechanisms that exist.
 
 | ID | Requirement | Current enforcement |
 | --- | --- | --- |
-| S001 | No source comments or authorship commentary | Review; automated scan pending |
+| S001 | No source comments or authorship commentary | Token-based Python comment scan in standards tests; authorship wording reviewed |
 | S002 | Production package passes strict typing | `python -m mypy bencher` |
 | S003 | Reject unknown schema versions and fields | Protocol tests |
 | S004 | Reject duplicate identifiers and JSON keys | Protocol tests |
@@ -24,7 +24,15 @@ conformance evidence. Current tests cover only the mechanisms that exist.
 | S017 | Verify official provider docs before implementation | Future adapter requirement |
 | S018 | Never silently switch billing paths | Future adapter requirement |
 | S019 | Official releases require independent validation | No official benchmark released |
-| S020 | Preserve owner README text and MIT license | Review; automated checks pending |
+| S020 | Preserve owner README text and MIT license | Standards tests pin introduction, final reviews, uploaded GIF and normalized license |
+| S021 | Required technical documents exist and are nonempty | Standards tests; technical accuracy still requires review |
 
-CI and automated documentation/source conformance checks are the next engineering
-task. Local unit tests do not constitute a completed CI deployment.
+Run the conformance checks with `python -m unittest tests.test_standards -v` or the
+full test suite. The comment scan covers tracked and non-ignored untracked Python
+files reported by Git; it distinguishes comment tokens from hashes in string data.
+These repository checks require Git and a source checkout. README text comparisons
+and license hashing normalize line endings; GIF hashing preserves the original bytes.
+Deliberate owner-approved changes require updating the corresponding expectations.
+
+CI remains planned. Local unit tests do not constitute a completed CI deployment,
+and document presence does not establish scientific or technical correctness.

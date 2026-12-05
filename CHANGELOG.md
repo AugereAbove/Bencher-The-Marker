@@ -8,6 +8,7 @@
 - Added reproducible reports with input hashes and sanitized operational errors.
 - Added versioned capability annotations and hierarchical coverage counts.
 - Added an external randomized session gate and development documentation.
+- Added automated source-comment, required-document, README/GIF and license checks.
 
 Provider execution, sandboxed harnesses, generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

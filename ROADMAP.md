@@ -6,7 +6,10 @@ Session 1 establishes local saved-response grading, strict validation, reproduci
 reports, conditional intervals, taxonomy annotations and the external session gate.
 It does not establish a universal evaluation platform. Work stays incremental.
 
-Next: add CI, source/documentation conformance checks and input-schema documentation;
+Session 2 adds automated source-comment, required-document, README and license
+preservation checks. These run locally as part of the existing test suite.
+
+Next: add CI and input-schema documentation;
 verify installation on Linux and Windows. Then introduce condition manifests and
 missing/failed-attempt accounting before designing one execution adapter.
 

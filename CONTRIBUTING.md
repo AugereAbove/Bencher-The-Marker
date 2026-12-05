@@ -8,6 +8,11 @@ Run `python -m unittest discover -v`. Install development dependencies with
 Keep production types strict, dependencies minimal, names expressive and source
 free of comments. Put explanations and limitations in technical documentation.
 
+The suite includes repository conformance checks requiring Git. Run them separately
+with `python -m unittest tests.test_standards -v`. They protect the owner's README
+text and GIF, MIT license, required document presence and comment-free Python source.
+Update preservation expectations only for changes authorized by the owner.
+
 Tests must challenge correct, incorrect, alternate and deliberately misleading
 responses, missing data and boundaries. Passing software tests does not establish
 scientific benchmark validity. Never fabricate results.

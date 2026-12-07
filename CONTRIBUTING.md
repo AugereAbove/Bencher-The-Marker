@@ -13,6 +13,32 @@ with `python -m unittest tests.test_standards -v`. They protect the owner's READ
 text and GIF, MIT license, required document presence and comment-free Python source.
 Update preservation expectations only for changes authorized by the owner.
 
+The `ci` GitHub Actions workflow runs on pushes to `main`, pull requests targeting
+`main`, and manual dispatch. Its matrix covers Ubuntu and Windows with Python 3.11
+and 3.14. Each job runs the test suite, strict typing and installed-wheel verification.
+It uses read-only repository permissions, disables persisted checkout credentials,
+pins action revisions, and has a 15-minute timeout. It does not execute models,
+publish packages or run the development-session gate.
+
+To reproduce the packaging check, build into an empty wheel directory and run:
+
+```text
+python -m pip wheel . --no-deps --wheel-dir dist
+python -I tools/wheel_smoke.py dist
+```
+
+The smoke check requires exactly one Bencher wheel, creates a temporary virtual
+environment, installs that wheel without dependencies or package-index access, then
+runs the console entry point and README evaluation/coverage examples outside the
+checkout. It checks the bundled taxonomy and expected results. Building the wheel
+may download build dependencies. CI status is evidence only for the actual runner
+and Python versions shown in the run; it does not validate scientific claims.
+
+Workflow configuration follows the official
+[checkout v6 documentation](https://github.com/actions/checkout/tree/d23441a48e516b6c34aea4fa41551a30e30af803),
+[setup-python v6 documentation](https://github.com/actions/setup-python/tree/ece7cb06caefa5fff74198d8649806c4678c61a1)
+and [GitHub workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax).
+
 Tests must challenge correct, incorrect, alternate and deliberately misleading
 responses, missing data and boundaries. Passing software tests does not establish
 scientific benchmark validity. Never fabricate results.

@@ -9,8 +9,11 @@ It does not establish a universal evaluation platform. Work stays incremental.
 Session 2 adds automated source-comment, required-document, README and license
 preservation checks. These run locally as part of the existing test suite.
 
-Next: add CI and input-schema documentation;
-verify installation on Linux and Windows. Then introduce condition manifests and
+Session 3 adds CI for Ubuntu/Windows with Python 3.11/3.14 and an installed-wheel
+check of the README examples. Hosted results must be inspected before claiming
+cross-platform verification.
+
+Next: add input-schema documentation. Then introduce condition manifests and
 missing/failed-attempt accounting before designing one execution adapter.
 
 ## Remaining session planning

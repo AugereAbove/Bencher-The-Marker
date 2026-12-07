@@ -9,6 +9,8 @@
 - Added versioned capability annotations and hierarchical coverage counts.
 - Added an external randomized session gate and development documentation.
 - Added automated source-comment, required-document, README/GIF and license checks.
+- Added CI for tests, strict typing and isolated wheel installation checks on Ubuntu
+  and Windows with Python 3.11 and 3.14.
 
 Provider execution, sandboxed harnesses, generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

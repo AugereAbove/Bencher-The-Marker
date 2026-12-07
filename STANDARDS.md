@@ -26,6 +26,7 @@ conformance evidence. Current tests cover only the mechanisms that exist.
 | S019 | Official releases require independent validation | No official benchmark released |
 | S020 | Preserve owner README text and MIT license | Standards tests pin introduction, final reviews, uploaded GIF and normalized license |
 | S021 | Required technical documents exist and are nonempty | Standards tests; technical accuracy still requires review |
+| S022 | Verify packaged installation independently of checkout imports | CI builds a wheel and runs `tools/wheel_smoke.py` in a temporary environment |
 
 Run the conformance checks with `python -m unittest tests.test_standards -v` or the
 full test suite. The comment scan covers tracked and non-ignored untracked Python
@@ -34,5 +35,7 @@ These repository checks require Git and a source checkout. README text compariso
 and license hashing normalize line endings; GIF hashing preserves the original bytes.
 Deliberate owner-approved changes require updating the corresponding expectations.
 
-CI remains planned. Local unit tests do not constitute a completed CI deployment,
-and document presence does not establish scientific or technical correctness.
+The `ci` workflow runs tests, strict typing and wheel installation checks on Ubuntu
+and Windows with Python 3.11 and 3.14. Inspect actual workflow results before claiming
+those configurations passed. Document presence does not establish scientific or
+technical correctness. See CONTRIBUTING.md for local packaging verification.

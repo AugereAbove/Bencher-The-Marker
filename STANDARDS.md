@@ -27,6 +27,7 @@ conformance evidence. Current tests cover only the mechanisms that exist.
 | S020 | Preserve owner README text and MIT license | Standards tests pin introduction, final reviews, uploaded GIF and normalized license |
 | S021 | Required technical documents exist and are nonempty | Standards tests; technical accuracy still requires review |
 | S022 | Verify packaged installation independently of checkout imports | CI builds a wheel and runs `tools/wheel_smoke.py` in a temporary environment |
+| S023 | Enforce documented input bounds, field types and alignment | Input-contract tests cover inclusive byte/list limits, nested fields and repeated trials |
 
 Run the conformance checks with `python -m unittest tests.test_standards -v` or the
 full test suite. The comment scan covers tracked and non-ignored untracked Python

@@ -110,6 +110,9 @@ are compared exactly, including whitespace, case and Unicode code points. Each f
 is limited to 16 MiB and each item list to 100,000 entries. The CLI accepts taxonomy
 version `1`; capability identifiers are listed in `bencher/taxonomy.json`.
 
+See [PROTOCOL.md](PROTOCOL.md) for all required fields, identifier rules, validation
+limits, accepted-answer semantics and task/trial alignment requirements.
+
 ## Methodology and limitations
 
 Accuracy describes the supplied responses and answer key. It does not establish

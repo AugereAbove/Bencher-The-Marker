@@ -13,8 +13,11 @@ Session 3 adds CI for Ubuntu/Windows with Python 3.11/3.14 and an installed-whee
 check of the README examples. Hosted results must be inspected before claiming
 cross-platform verification.
 
-Next: add input-schema documentation. Then introduce condition manifests and
-missing/failed-attempt accounting before designing one execution adapter.
+Session 4 documents the versioned input contract and adds regression tests for its
+bounds, nested schemas, text semantics and task/trial alignment.
+
+Next: introduce condition manifests and missing/failed-attempt accounting before
+designing one execution adapter.
 
 ## Remaining session planning
 

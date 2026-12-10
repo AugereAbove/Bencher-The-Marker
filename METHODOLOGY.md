@@ -40,6 +40,13 @@ tests, ranking, power analysis, hierarchical bootstrap, IRT or superiority claim
 Saved-response system and condition identifiers are user declarations, not verified
 model identities or equivalent experimental settings. A response file cannot prove
 which model generated its text, what tools were used, or whether answers leaked.
+Optional condition manifests record separate model and harness labels/revisions,
+declared execution location, tool permissions and token/time budgets. Reports bind
+the manifest to the response labels and include its input hash. These are unverified
+declarations, not measurements or enforced controls. Matching condition labels do
+not establish equivalence; unknown budgets/revisions remain missing provenance.
+Token-budget comparability also depends on the system's tokenizer. See PROTOCOL.md.
+
 Exact matching measures agreement with an answer key; it does not establish construct
 validity, broad intelligence, grader completeness or absence of contamination.
 

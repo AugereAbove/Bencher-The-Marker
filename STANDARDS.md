@@ -28,6 +28,7 @@ conformance evidence. Current tests cover only the mechanisms that exist.
 | S021 | Required technical documents exist and are nonempty | Standards tests; technical accuracy still requires review |
 | S022 | Verify packaged installation independently of checkout imports | CI builds a wheel and runs `tools/wheel_smoke.py` in a temporary environment |
 | S023 | Enforce documented input bounds, field types and alignment | Input-contract tests cover inclusive byte/list limits, nested fields and repeated trials |
+| S024 | Bind optional condition provenance without asserting verified execution | Condition/CLI tests enforce identities, strict fields, budget rules, input hashes and unverified flags |
 
 Run the conformance checks with `python -m unittest tests.test_standards -v` or the
 full test suite. The comment scan covers tracked and non-ignored untracked Python

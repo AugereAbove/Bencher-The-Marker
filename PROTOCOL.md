@@ -88,9 +88,69 @@ order is irrelevant; scores are emitted in task-identifier and trial order. Extr
 or missing tasks and uneven trial sets invalidate the entire evaluation. A task
 instance and a repeated trial are separate concepts; see METHODOLOGY.md.
 
-`system_id` and `condition_id` are unverified labels, not authentication, model
-discovery or experimental-condition manifests. Do not compare conditions as equivalent
-solely because their labels match. Structured condition manifests remain planned.
+`system_id` and `condition_id` are unverified labels, not authentication or model
+discovery. An optional condition manifest can record additional declarations, as
+described below. Matching labels never establish experimental equivalence.
+
+## Optional condition manifest
+
+Pass a separate UTF-8 JSON file through `evaluate --conditions conditions.json`.
+It uses schema version `1`, the same file byte limit, and strict required fields.
+The manifest's `id` must match the responses' `condition_id`; its `system_id` must
+match the responses' `system_id`. Mismatches invalidate the run before publication.
+
+```json
+{
+  "schema_version": 1,
+  "id": "unverified",
+  "system_id": "example",
+  "model_id": "custom-model",
+  "model_revision": null,
+  "harness_id": "custom-harness",
+  "harness_revision": "1",
+  "execution_location": "local",
+  "tool_permissions": ["calculator", "read-files"],
+  "budgets": {
+    "context_tokens": 4096,
+    "reasoning_tokens": 0,
+    "output_tokens": 256,
+    "time_limit_ms": 30000
+  }
+}
+```
+
+All fields shown are required. The four component identity/revision fields use
+identifiers, with `null` permitted for either revision when unknown. Component IDs
+are shareable logical labels rather than endpoint URLs or provider model paths.
+`execution_location` is one of `local`, `cloud`, `hybrid` or `unknown`, describing
+the declared original execution, not the location of this saved-response grading.
+
+`tool_permissions` is a list of distinct identifiers, from zero to 100,000 items.
+An empty list declares no permitted tools; the parser sorts permissions for reporting.
+The names are labels, not installed tools or enforced permission policies.
+
+`budgets` has exactly the four fields shown. Each is a positive JSON integer or
+`null`, except `reasoning_tokens`, which also accepts zero for disabled reasoning.
+Booleans, floating-point values and numeric strings are invalid. `null` means
+unknown or unrecorded, not unlimited. Token limits refer to the evaluated system's
+tokenization; time is in milliseconds. These declarations describe per-task/trial
+limits supplied by the user, not measured usage. Hardware/compute allocation, billing,
+sampling parameters, languages and conversation settings are not represented yet.
+
+Supplying the manifest produces **evaluation report schema version 2**, including
+`condition_manifest` and `provenance.conditions_sha256`. The original bytes determine
+the SHA-256 hash, including whitespace. The manifest participates in report identity,
+so changing a budget changes the report ID even if the labels and scores match.
+With no manifest, evaluation reports retain schema version `1` and their prior shape.
+Coverage reports are unchanged. Consumers must check the report schema version.
+
+`conditions_verified` and `identity_verified` remain `false`. Bencher does not
+authenticate model identity, enforce budgets/permissions, verify how responses were
+produced, or grant billing authorization from these declarations. Unknown revisions
+or budgets do not establish matching conditions. Token counts across different
+tokenizers are not interchangeable. No automatic equivalence or comparison test is
+implemented. Treat manifests as provenance declarations requiring independent evidence.
+All manifest fields are included in the report: use labels safe for its audience.
 
 ## Failure behavior and privacy
 

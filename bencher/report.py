@@ -7,7 +7,9 @@ import platform
 import tempfile
 
 from bencher import __version__
+from bencher.conditions import parse_conditions
 from bencher.core import Evaluation, GRADER_VERSION
+from bencher.protocol import ProtocolError
 from bencher.stats import summarize
 
 
@@ -15,9 +17,22 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def build_report(evaluation: Evaluation, dataset_bytes: bytes, key_bytes: bytes, response_bytes: bytes, assume_independent_tasks: bool = False) -> bytes:
+def build_report(evaluation: Evaluation, dataset_bytes: bytes, key_bytes: bytes, response_bytes: bytes, assume_independent_tasks: bool = False, condition_bytes: bytes | None = None) -> bytes:
+    manifest = parse_conditions(condition_bytes) if condition_bytes is not None else None
+    if manifest is not None and (manifest.id != evaluation.condition_id or manifest.system_id != evaluation.system_id):
+        raise ProtocolError("condition manifest identity mismatch")
+    provenance = {
+        "dataset_sha256": sha256(dataset_bytes),
+        "answer_key_sha256": sha256(key_bytes),
+        "responses_sha256": sha256(response_bytes),
+        "bencher_version": __version__,
+        "python_version": platform.python_version(),
+        "platform": platform.system(),
+    }
+    if condition_bytes is not None:
+        provenance["conditions_sha256"] = sha256(condition_bytes)
     document = {
-        "schema_version": 1,
+        "schema_version": 2 if manifest is not None else 1,
         "release_status": "experimental",
         "execution": "saved-responses-only",
         "dataset": {"id": evaluation.dataset.id, "version": evaluation.dataset.version, "taxonomy_version": evaluation.dataset.taxonomy_version},
@@ -26,18 +41,13 @@ def build_report(evaluation: Evaluation, dataset_bytes: bytes, key_bytes: bytes,
         "identity_verified": False,
         "conditions_verified": False,
         "grader": GRADER_VERSION,
-        "provenance": {
-            "dataset_sha256": sha256(dataset_bytes),
-            "answer_key_sha256": sha256(key_bytes),
-            "responses_sha256": sha256(response_bytes),
-            "bencher_version": __version__,
-            "python_version": platform.python_version(),
-            "platform": platform.system(),
-        },
+        "provenance": provenance,
         "assume_independent_tasks": assume_independent_tasks,
         "summary": asdict(summarize(evaluation, assume_independent_tasks)),
         "scores": [asdict(score) for score in evaluation.scores],
     }
+    if manifest is not None:
+        document["condition_manifest"] = {"schema_version": 1, **asdict(manifest)}
     encoded = json.dumps(document, sort_keys=True, ensure_ascii=True, allow_nan=False, separators=(",", ":")).encode("utf-8")
     document["report_id"] = sha256(encoded)
     return (json.dumps(document, sort_keys=True, ensure_ascii=True, allow_nan=False, indent=2) + "\n").encode("utf-8")

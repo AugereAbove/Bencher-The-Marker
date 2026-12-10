@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from bencher.core import evaluate
 from bencher.report import build_report, sha256, write_report
-from tests.factories import dataset_document, encoded, inputs, key_document, response_document
+from tests.factories import condition_document, dataset_document, encoded, inputs, key_document, response_document
 
 
 class CommandTests(unittest.TestCase):
@@ -90,3 +90,26 @@ class CommandTests(unittest.TestCase):
         first = build_report(evaluation, b"a", b"b", b"c")
         second = build_report(evaluation, b"a", b"different", b"c")
         self.assertNotEqual(json.loads(first)["report_id"], json.loads(second)["report_id"])
+
+    def test_optional_conditions_are_recorded_without_verifying_execution(self) -> None:
+        path = self.root / "conditions.json"
+        path.write_bytes(encoded(condition_document()))
+        result = self.run_cli("report.json", "--conditions", str(path))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads((self.root / "report.json").read_bytes())
+        self.assertEqual(report["schema_version"], 2)
+        self.assertEqual(report["condition_manifest"]["model_id"], "custom-model")
+        self.assertFalse(report["conditions_verified"])
+        self.assertNotIn(str(path), (self.root / "report.json").read_text())
+
+    def test_malformed_and_mismatched_conditions_fail_before_publication(self) -> None:
+        path = self.root / "conditions.json"
+        for field in ("id", "system_id", "api_key"):
+            document = condition_document()
+            document[field] = "secret-value"
+            path.write_bytes(encoded(document))
+            result = self.run_cli("report.json", "--conditions", str(path))
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse((self.root / "report.json").exists())
+            self.assertNotIn("secret-value", result.stderr)
+            self.assertNotIn(str(path), result.stderr)

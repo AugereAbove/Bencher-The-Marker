@@ -19,6 +19,7 @@ def main(argv: list[str] | None = None) -> int:
     command.add_argument("--key", type=Path, required=True)
     command.add_argument("--responses", type=Path, required=True)
     command.add_argument("--report", type=Path, required=True)
+    command.add_argument("--conditions", type=Path, help="Record a declared condition manifest; does not verify or enforce execution settings.")
     command.add_argument("--assume-independent-tasks", action="store_true", help="Assert independent tasks from a common target population to enable per-trial Wilson intervals.")
     coverage_command = commands.add_parser("coverage", help="Count declared dataset capability annotations.")
     coverage_command.add_argument("--dataset", type=Path, required=True)
@@ -34,8 +35,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         key_bytes = read_input(arguments.key)
         response_bytes = read_input(arguments.responses)
+        condition_bytes = read_input(arguments.conditions) if arguments.conditions is not None else None
         evaluation = evaluate(dataset, parse_key(key_bytes), parse_responses(response_bytes))
-        report = build_report(evaluation, dataset_bytes, key_bytes, response_bytes, arguments.assume_independent_tasks)
+        report = build_report(evaluation, dataset_bytes, key_bytes, response_bytes, arguments.assume_independent_tasks, condition_bytes)
         write_report(arguments.report, report)
     except ProtocolError:
         print("bencher: input validation failed; check the versioned schemas and task/trial coverage", file=sys.stderr)

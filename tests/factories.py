@@ -28,3 +28,13 @@ def response_document() -> dict:
 
 def inputs() -> tuple[Dataset, AnswerKey, ResponseSet]:
     return parse_dataset(encoded(dataset_document())), parse_key(encoded(key_document())), parse_responses(encoded(response_document()))
+
+
+def condition_document() -> dict:
+    return {
+        "schema_version": 1, "id": "unverified", "system_id": "example",
+        "model_id": "custom-model", "model_revision": None,
+        "harness_id": "custom-harness", "harness_revision": "1",
+        "execution_location": "local", "tool_permissions": ["calculator", "read-files"],
+        "budgets": {"context_tokens": 4096, "reasoning_tokens": 0, "output_tokens": 256, "time_limit_ms": 30000},
+    }

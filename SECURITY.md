@@ -20,6 +20,12 @@ identifiers remain visible: never put sensitive text in identifiers. Review befo
 sharing. Hashes establish byte identity but may enable guessing low-entropy material;
 keep reports private where necessary.
 
+Optional condition manifests are published in reports after strict field validation.
+Use shareable component and permission labels; do not put credentials in them.
+The manifest schema accepts no credential fields, endpoint URLs or free-form notes.
+It does not enforce tool permissions, token/time limits or execution location, and
+never authorizes billing or authenticates the evaluated system.
+
 Encryption, report signing, authentication and secure deletion are not implemented.
 Private files inherit local operating-system protections. Reports use flushed temporary
 files and exclusive hard links; unsupported filesystems fail without overwrite fallback.

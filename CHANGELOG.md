@@ -12,6 +12,8 @@
 - Added CI for tests, strict typing and isolated wheel installation checks on Ubuntu
   and Windows with Python 3.11 and 3.14.
 - Documented the saved-response input contract and added validation-boundary tests.
+- Added optional declared condition manifests, identity binding and hashed provenance
+  in evaluation report schema 2; evaluations without manifests retain report schema 1.
 
 Provider execution, sandboxed harnesses, generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

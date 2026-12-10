@@ -33,6 +33,7 @@ No scientifically validated official benchmark or model leaderboard is available
 - Per-task and per-trial scores; descriptive mean accuracy across tasks.
 - Optional per-trial Wilson intervals with an explicit independence assertion.
 - Reproducible reports containing input hashes and software/environment versions.
+- Optional condition manifests recording declared model, harness, tools and budgets.
 - A versioned capability taxonomy and counts of declared task annotations.
 - External development-session state with randomized skips and a 27-session cap.
 
@@ -112,6 +113,11 @@ version `1`; capability identifiers are listed in `bencher/taxonomy.json`.
 
 See [PROTOCOL.md](PROTOCOL.md) for all required fields, identifier rules, validation
 limits, accepted-answer semantics and task/trial alignment requirements.
+
+Add `--conditions conditions.json` to record an optional condition manifest. Its
+system and condition IDs must match the saved responses. Reports with a manifest use
+schema version `2`; evaluations without one retain version `1`. Declarations are
+recorded and hashed, with execution settings and identity still marked unverified.
 
 ## Methodology and limitations
 

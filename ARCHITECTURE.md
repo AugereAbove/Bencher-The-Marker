@@ -5,6 +5,7 @@ Bencher currently uses a single Python package with no runtime dependencies.
 | Responsibility | Current implementation |
 | --- | --- |
 | Bencher Protocol | `protocol.py`: immutable records, strict JSON parsers and bounds |
+| Condition provenance | `conditions.py`: declared execution settings with strict parsing and identity binding in reports |
 | Bencher Core | `core.py`: dataset alignment, balanced trials and exact grading |
 | Bencher CLI | `cli.py`, `__main__.py`: evaluate and coverage commands |
 | Bencher Stats | `stats.py`: descriptive summaries and conditional Wilson intervals |
@@ -21,6 +22,11 @@ against the packaged taxonomy. Core evaluation aligns the dataset, key and respo
 before scoring. Reports include scores, summaries, declared identities, input hashes
 and runtime versions. Publication uses a flushed temporary file and an exclusive
 hard link; existing destinations are never overwritten.
+
+An optional condition file is parsed before report publication and must match the
+evaluation's system/condition labels. Reports with this provenance use schema `2`;
+reports without it retain schema `1`. Conditions remain unverified and do not change
+grading or activate providers, tools or execution controls.
 
 Reports are byte-identical for identical inputs, options and recorded environment.
 They omit timestamps and paths. This applies to grading saved text, not reproducing

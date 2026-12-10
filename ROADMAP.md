@@ -16,8 +16,11 @@ cross-platform verification.
 Session 4 documents the versioned input contract and adds regression tests for its
 bounds, nested schemas, text semantics and task/trial alignment.
 
-Next: introduce condition manifests and missing/failed-attempt accounting before
-designing one execution adapter.
+Session 5 adds optional declared condition manifests with separate model/harness
+identity, execution location, tool permissions, budgets and input hashing. These
+declarations do not authenticate settings or make conditions automatically comparable.
+
+Next: add missing/failed-attempt accounting before designing one execution adapter.
 
 ## Remaining session planning
 

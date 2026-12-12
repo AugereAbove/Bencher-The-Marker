@@ -14,6 +14,8 @@
 - Documented the saved-response input contract and added validation-boundary tests.
 - Added optional declared condition manifests, identity binding and hashed provenance
   in evaluation report schema 2; evaluations without manifests retain report schema 1.
+- Added response schema 2 with declared trials and explicit failed attempts, producing
+  report schema 3 with status counts, completion rate and completed-response accuracy.
 
 Provider execution, sandboxed harnesses, generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

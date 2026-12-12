@@ -1,6 +1,7 @@
 # Saved-response input protocol
 
-This document describes the implemented schema version `1`. The executable
+This document describes dataset/key/condition schema `1` and response schemas `1`
+and `2`. The executable
 validators are `bencher.protocol` and `bencher.taxonomy`; no separate JSON Schema
 validator or format migration command is implemented. See README.md for a complete
 three-file example and CLI commands.
@@ -20,7 +21,8 @@ practical item count. These limits do not establish operating-system resource is
 An **identifier** is a string of 1–128 ASCII characters drawn from `A-Z`, `a-z`,
 `0-9`, `.`, `_` and `-`. Identifiers are case-sensitive, are not trimmed and are
 never interpreted as filesystem paths. Version identifiers are strings, not numbers.
-`schema_version` is specifically the JSON integer `1`; `true`, `1.0` and `"1"`
+`schema_version` is a JSON integer: `1` for the original formats, or `2` for the
+explicit attempt format below. Booleans, floating-point versions and numeric strings
 are invalid. New formats require an explicit compatibility decision.
 
 ## Dataset
@@ -67,7 +69,7 @@ For example, `"4"`, `" 4"`, `"4 "` and `"four"` are distinct alternatives. The
 grader performs complete string equality; it does not search for an answer inside
 additional prose. Keep production keys outside public repositories and model inputs.
 
-## Saved responses
+## Saved responses, schema 1
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -91,6 +93,54 @@ instance and a repeated trial are separate concepts; see METHODOLOGY.md.
 `system_id` and `condition_id` are unverified labels, not authentication or model
 discovery. An optional condition manifest can record additional declarations, as
 described below. Matching labels never establish experimental equivalence.
+
+## Explicit attempt records, response schema 2
+
+Use schema `2` to record execution failures and declare the full expected trial set.
+All schema-1 response-set fields remain required, with `schema_version` set to `2`
+and one additional required root field: `trial_ids`, a nonempty list of distinct
+nonnegative JSON integers, capped at 100,000 entries. IDs may be noncontiguous and
+are sorted for reporting. Every dataset task must have exactly one record for each
+declared trial. Missing records, undeclared trials and extra task IDs invalidate the
+run. Omitting every record for a declared trial is also invalid.
+
+Each record has exactly `task_id`, `trial`, `status` and `output`. `status` is `ok`,
+`error`, `timeout` or `cancelled`. For `ok`, `output` must be a string, including the
+empty string. Every other status requires `output: null`; failed partial output,
+exception text and additional error-message fields are rejected. An ordinary wrong
+answer still uses `ok`: this status means a response was completed, not that it passed.
+
+```json
+{
+  "schema_version": 2,
+  "dataset_id": "arithmetic-demo",
+  "dataset_version": "1",
+  "system_id": "demonstration",
+  "condition_id": "unverified",
+  "trial_ids": [0, 1],
+  "responses": [
+    {"task_id": "sum", "trial": 0, "status": "ok", "output": "4"},
+    {"task_id": "sum", "trial": 1, "status": "timeout", "output": null}
+  ]
+}
+```
+
+These records produce **evaluation report schema 3**, with or without a condition
+manifest. Reports retain declared `trial_ids`, record `response_schema_version: 2`,
+add item `status` and an `attempt_summary`, and name the primary metric
+`completion-adjusted-pass-rate`. A completed exact match passes; a wrong answer or
+failed attempt does not. Failures remain in every task/trial denominator. The
+existing `summary.response_count` counts all attempt records in this report version.
+
+`attempt_summary` separates `attempt_count`, `completed_count`, `failed_count`,
+`completion_rate`, `completed_response_accuracy` and counts for all four statuses.
+Accuracy on completed responses is correct completed outputs divided by completed
+outputs, or `null` when none completed. It is conditional on completion and can be
+selection-biased; do not substitute it for the primary score. See METHODOLOGY.md.
+
+Schema-1 response files retain their existing fields and report versions: `1` without
+conditions and `2` with conditions. Do not mix schema-2 fields into schema-1 records.
+Datasets, keys and condition manifests still use their original schema `1`.
 
 ## Optional condition manifest
 
@@ -137,12 +187,14 @@ tokenization; time is in milliseconds. These declarations describe per-task/tria
 limits supplied by the user, not measured usage. Hardware/compute allocation, billing,
 sampling parameters, languages and conversation settings are not represented yet.
 
-Supplying the manifest produces **evaluation report schema version 2**, including
+With response schema `1`, supplying the manifest produces **evaluation report schema
+version 2**, including
 `condition_manifest` and `provenance.conditions_sha256`. The original bytes determine
 the SHA-256 hash, including whitespace. The manifest participates in report identity,
 so changing a budget changes the report ID even if the labels and scores match.
-With no manifest, evaluation reports retain schema version `1` and their prior shape.
-Coverage reports are unchanged. Consumers must check the report schema version.
+With no manifest, response schema `1` retains report schema `1` and its prior shape.
+Response schema `2` always produces report schema `3`, with the same optional condition
+provenance. Coverage reports are unchanged. Consumers must check report schema versions.
 
 `conditions_verified` and `identity_verified` remain `false`. Bencher does not
 authenticate model identity, enforce budgets/permissions, verify how responses were
@@ -160,11 +212,11 @@ and private paths are not printed. The Python parsers raise `ProtocolError` for
 invalid inputs. Callers must use the parsers before passing records to the core;
 direct dataclass construction does not perform equivalent validation.
 
-There is currently no response status or execution-failure field. An omitted attempt
-invalidates the run when it breaks coverage; an empty output is ordinary response
-text, not a timeout or transport-failure marker. Do not discard failed attempts or
-replace failures with empty text to obtain an apparently complete evaluation.
-Explicit failure accounting is tracked in COVERAGE.md as C002.
+Schema `1` cannot represent execution failures; an empty string is ordinary response
+text, not a failure marker. Use schema `2` to retain failed attempts. Its declared plan
+is user-provided, not an authenticated or immutable execution ledger: changing the
+plan to hide an entire trial cannot be detected from that file alone. Automatic
+collection, retry provenance and checkpoint integrity remain pending under C002.
 
 Reports omit prompts, raw outputs and accepted-answer text, but retain identifiers,
 item scores and input hashes. Identifiers must be safe to share with the report's

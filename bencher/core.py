@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from bencher.protocol import AnswerKey, Dataset, ProtocolError, ResponseSet
+from bencher.protocol import AnswerKey, AttemptStatus, Dataset, ProtocolError, ResponseSet
 
 
 GRADER_VERSION = "exact-match-v1"
@@ -12,6 +12,7 @@ class ItemScore:
     capability: str
     trial: int
     passed: bool
+    status: AttemptStatus = "ok"
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,7 @@ class Evaluation:
     system_id: str
     condition_id: str
     scores: tuple[ItemScore, ...]
+    trial_ids: tuple[int, ...] | None = None
 
 
 def evaluate(dataset: Dataset, key: AnswerKey, responses: ResponseSet) -> Evaluation:
@@ -35,11 +37,11 @@ def evaluate(dataset: Dataset, key: AnswerKey, responses: ResponseSet) -> Evalua
     trial_sets: dict[str, set[int]] = {task_id: set() for task_id in tasks}
     for response in responses.responses:
         trial_sets[response.task_id].add(response.trial)
-    expected_trials = trial_sets[next(iter(tasks))]
+    expected_trials = set(responses.trial_ids) if responses.trial_ids is not None else trial_sets[next(iter(tasks))]
     if any(trials != expected_trials for trials in trial_sets.values()):
         raise ProtocolError("all tasks require identical trial identifiers")
     scores = tuple(
-        ItemScore(response.task_id, tasks[response.task_id].capability, response.trial, response.output in answers[response.task_id])
+        ItemScore(response.task_id, tasks[response.task_id].capability, response.trial, response.status == "ok" and response.output in answers[response.task_id], response.status)
         for response in sorted(responses.responses, key=lambda item: (item.task_id, item.trial))
     )
-    return Evaluation(dataset, responses.system_id, responses.condition_id, scores)
+    return Evaluation(dataset, responses.system_id, responses.condition_id, scores, responses.trial_ids)

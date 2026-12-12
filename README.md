@@ -31,6 +31,7 @@ No scientifically validated official benchmark or model leaderboard is available
 - Deterministic exact-match grading with explicitly enumerated alternative answers.
 - Dataset identity checks and complete, balanced task/trial coverage requirements.
 - Per-task and per-trial scores; descriptive mean accuracy across tasks.
+- Explicit attempt records retaining errors, timeouts and cancellations in denominators.
 - Optional per-trial Wilson intervals with an explicit independence assertion.
 - Reproducible reports containing input hashes and software/environment versions.
 - Optional condition manifests recording declared model, harness, tools and budgets.
@@ -53,7 +54,7 @@ For source development, `python -m bencher` also works directly from the checkou
 
 ## Usage
 
-Prepare three UTF-8 JSON files. Every object uses `schema_version: 1`; unknown
+Prepare three UTF-8 JSON files. The basic examples use `schema_version: 1`; unknown
 fields are rejected. Keep production answer keys private.
 
 Dataset:
@@ -115,9 +116,14 @@ See [PROTOCOL.md](PROTOCOL.md) for all required fields, identifier rules, valida
 limits, accepted-answer semantics and task/trial alignment requirements.
 
 Add `--conditions conditions.json` to record an optional condition manifest. Its
-system and condition IDs must match the saved responses. Reports with a manifest use
-schema version `2`; evaluations without one retain version `1`. Declarations are
-recorded and hashed, with execution settings and identity still marked unverified.
+system and condition IDs must match the saved responses. For response schema `1`,
+reports with a manifest use schema `2` and those without use schema `1`. Declarations
+are recorded and hashed, with execution settings and identity still marked unverified.
+
+Use response schema `2` to declare expected `trial_ids` and record `ok`, `error`,
+`timeout` or `cancelled` attempts. It produces report schema `3`, retains failures
+in the primary pass-rate denominator and reports completion and completed-response
+accuracy separately. Every declared task/trial pair is required. See PROTOCOL.md.
 
 ## Methodology and limitations
 

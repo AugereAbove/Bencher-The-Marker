@@ -4,12 +4,13 @@ from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
-from typing import TypeAlias
+from typing import Literal, TypeAlias, cast
 
 
 JsonValue: TypeAlias = "None | bool | int | float | str | list[JsonValue] | dict[str, JsonValue]"
 MAX_INPUT_BYTES = 16 * 1024 * 1024
 MAX_ITEMS = 100_000
+AttemptStatus = Literal["ok", "error", "timeout", "cancelled"]
 
 
 class ProtocolError(ValueError):
@@ -123,7 +124,8 @@ class AnswerKey:
 class Response:
     task_id: str
     trial: int
-    output: str
+    output: str | None
+    status: AttemptStatus = "ok"
 
 
 @dataclass(frozen=True)
@@ -133,6 +135,7 @@ class ResponseSet:
     system_id: str
     condition_id: str
     responses: tuple[Response, ...]
+    trial_ids: tuple[int, ...] | None = None
 
 
 def parse_dataset(data: bytes) -> Dataset:
@@ -161,18 +164,41 @@ def parse_key(data: bytes) -> AnswerKey:
 
 
 def parse_responses(data: bytes) -> ResponseSet:
-    obj = versioned(decode_json(data), {"dataset_id", "dataset_version", "system_id", "condition_id", "responses"})
+    raw = decode_json(data)
+    if not isinstance(raw, dict):
+        raise ProtocolError("expected response object")
+    schema = raw.get("schema_version")
+    if type(schema) is not int or schema not in (1, 2):
+        raise ProtocolError("unsupported response schema version")
+    fields = {"schema_version", "dataset_id", "dataset_version", "system_id", "condition_id", "responses"}
+    obj = object_fields(raw, fields | ({"trial_ids"} if schema == 2 else set()))
+    trial_ids = None
+    if schema == 2:
+        declared = [trial_identifier(value) for value in item_list(obj["trial_ids"])]
+        if len(set(declared)) != len(declared):
+            raise ProtocolError("duplicate declared trial identifier")
+        trial_ids = tuple(sorted(declared))
     responses = []
     for item in item_list(obj["responses"]):
-        response = object_fields(item, {"task_id", "trial", "output"})
-        trial = response["trial"]
+        response = object_fields(item, {"task_id", "trial", "output"} | ({"status"} if schema == 2 else set()))
+        trial = trial_identifier(response["trial"])
         output = response["output"]
-        if type(trial) is not int or trial < 0:
-            raise ProtocolError("trial must be a nonnegative integer")
-        if not isinstance(output, str):
-            raise ProtocolError("response output must be text")
-        responses.append(Response(identifier(response["task_id"]), trial, output))
+        status = response["status"] if schema == 2 else "ok"
+        if not isinstance(status, str) or status not in ("ok", "error", "timeout", "cancelled"):
+            raise ProtocolError("invalid attempt status")
+        if status == "ok":
+            if not isinstance(output, str):
+                raise ProtocolError("completed response output must be text")
+        elif output is not None:
+            raise ProtocolError("failed attempt output must be null")
+        responses.append(Response(identifier(response["task_id"]), trial, output, cast(AttemptStatus, status)))
     pairs = [(response.task_id, response.trial) for response in responses]
     if len(set(pairs)) != len(pairs):
         raise ProtocolError("duplicate task/trial response")
-    return ResponseSet(identifier(obj["dataset_id"]), identifier(obj["dataset_version"]), identifier(obj["system_id"]), identifier(obj["condition_id"]), tuple(responses))
+    return ResponseSet(identifier(obj["dataset_id"]), identifier(obj["dataset_version"]), identifier(obj["system_id"]), identifier(obj["condition_id"]), tuple(responses), trial_ids)
+
+
+def trial_identifier(value: JsonValue) -> int:
+    if type(value) is not int or value < 0:
+        raise ProtocolError("trial must be a nonnegative integer")
+    return value

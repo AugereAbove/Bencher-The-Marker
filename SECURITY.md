@@ -26,6 +26,10 @@ The manifest schema accepts no credential fields, endpoint URLs or free-form not
 It does not enforce tool permissions, token/time limits or execution location, and
 never authorizes billing or authenticates the evaluated system.
 
+Response schema `2` stores fixed attempt statuses with null output for failures.
+It accepts no free-form exception text or error-message fields. Trial plans and
+statuses are unverified declarations, not an authenticated execution ledger.
+
 Encryption, report signing, authentication and secure deletion are not implemented.
 Private files inherit local operating-system protections. Reports use flushed temporary
 files and exclusive hard links; unsupported filesystems fail without overwrite fallback.

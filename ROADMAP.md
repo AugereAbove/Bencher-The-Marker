@@ -20,7 +20,13 @@ Session 5 adds optional declared condition manifests with separate model/harness
 identity, execution location, tool permissions, budgets and input hashing. These
 declarations do not authenticate settings or make conditions automatically comparable.
 
-Next: add missing/failed-attempt accounting before designing one execution adapter.
+Session 6 adds explicit attempt statuses, declared trial-plan completeness checks
+and separate completion statistics. Failures remain in scoring denominators.
+Automatic collection, retry provenance and immutable plan/checkpoint integrity
+remain incomplete.
+
+Next: design one execution adapter with isolation, billing boundaries and automatic
+attempt capture before expanding integration breadth.
 
 ## Remaining session planning
 

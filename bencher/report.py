@@ -10,7 +10,7 @@ from bencher import __version__
 from bencher.conditions import parse_conditions
 from bencher.core import Evaluation, GRADER_VERSION
 from bencher.protocol import ProtocolError
-from bencher.stats import summarize
+from bencher.stats import summarize, summarize_attempts
 
 
 def sha256(data: bytes) -> str:
@@ -31,8 +31,8 @@ def build_report(evaluation: Evaluation, dataset_bytes: bytes, key_bytes: bytes,
     }
     if condition_bytes is not None:
         provenance["conditions_sha256"] = sha256(condition_bytes)
-    document = {
-        "schema_version": 2 if manifest is not None else 1,
+    document: dict[str, object] = {
+        "schema_version": 3 if evaluation.trial_ids is not None else (2 if manifest is not None else 1),
         "release_status": "experimental",
         "execution": "saved-responses-only",
         "dataset": {"id": evaluation.dataset.id, "version": evaluation.dataset.version, "taxonomy_version": evaluation.dataset.taxonomy_version},
@@ -44,8 +44,16 @@ def build_report(evaluation: Evaluation, dataset_bytes: bytes, key_bytes: bytes,
         "provenance": provenance,
         "assume_independent_tasks": assume_independent_tasks,
         "summary": asdict(summarize(evaluation, assume_independent_tasks)),
-        "scores": [asdict(score) for score in evaluation.scores],
+        "scores": [
+            asdict(score) if evaluation.trial_ids is not None else {key: value for key, value in asdict(score).items() if key != "status"}
+            for score in evaluation.scores
+        ],
     }
+    if evaluation.trial_ids is not None:
+        document["response_schema_version"] = 2
+        document["trial_ids"] = list(evaluation.trial_ids)
+        document["primary_metric"] = "completion-adjusted-pass-rate"
+        document["attempt_summary"] = asdict(summarize_attempts(evaluation))
     if manifest is not None:
         document["condition_manifest"] = {"schema_version": 1, **asdict(manifest)}
     encoded = json.dumps(document, sort_keys=True, ensure_ascii=True, allow_nan=False, separators=(",", ":")).encode("utf-8")

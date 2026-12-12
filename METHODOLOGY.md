@@ -10,13 +10,30 @@ No language model judges or executed response code participate in grading.
 A task is a dataset item. A trial is a repeated response to that same task.
 Each task must have exactly the same set of trial identifiers. Missing responses,
 unknown tasks, duplicate task/trial pairs, or mismatched dataset versions invalidate
-the run instead of silently changing its denominator. Failures to produce a response
-are not currently represented; do not omit failed attempts to improve reported scores.
+the run instead of silently changing its denominator. Response schema `2` additionally
+requires a declared trial plan and explicit `ok`, `error`, `timeout` or `cancelled`
+records for every task/trial pair. A whole declared trial cannot be omitted. Schema
+`1` remains supported but has no representation for execution failures.
 
 The descriptive primary score is the arithmetic mean of per-task accuracies over
 the supplied trials. Reports retain per-task and per-trial counts. Repeated trials
 never increase the reported number of task instances. Task identifiers do not prove
 statistical independence; near-duplicates and common templates can remain dependent.
+
+For schema-2 attempts, `macro_task_accuracy` is a completion-adjusted pass rate: each
+completed exact match scores one; every wrong answer or execution failure scores
+zero. Compute each task's rate over all declared trials, then average the task rates.
+Reports separately show completion rate and accuracy conditional on completed
+responses. The latter is a micro-average over completed outputs, can be selection-biased
+and is `null` if nothing completed. Failed attempts never match an accepted empty
+string. An incorrect completed answer is not an execution failure.
+
+For example, one correct completed response and three failures across two tasks and
+two trials gives a primary rate of 0.25, completion rate 0.25 and completed-response
+accuracy 1.0. This primary score combines system correctness and execution reliability;
+it must not be presented as isolated model intelligence. Statuses and trial plans are
+unverified input declarations. Immutable execution plans and retry histories remain
+future work; a declaration alone cannot reveal an omitted trial removed from the plan.
 
 ## Conditional uncertainty
 
@@ -26,6 +43,9 @@ as independent Bernoulli observations sampled from a common target population. T
 assertion is recorded, not verified. These intervals are approximate, unadjusted for
 multiple comparisons, and do not describe uncertainty over training runs, model
 versions or correlated task families. There is no pooled interval over repeated trials.
+For explicit attempt records, these intervals concern the probability of a completed
+correct result, including infrastructure failures in the denominator, not correctness
+conditional on successful execution.
 
 The implementation follows the formula in the
 [NIST confidence interval reference](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm).

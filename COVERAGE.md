@@ -30,7 +30,7 @@ validity. No official benchmark has validated coverage.
 | ID | Missing evidence or mechanism | Priority |
 | --- | --- | --- |
 | C001 | Conditions separating model, harness and tool assistance | Partial: declarations recorded; execution verification/comparison pending |
-| C002 | Failure and missing-attempt accounting | Next |
+| C002 | Failure and missing-attempt accounting | Partial: explicit statuses and trial-plan completeness; collection, retries and immutable ledger pending |
 | C003 | Context/reasoning/time/compute budget variation | After execution |
 | C004 | Languages, difficulty and tool-permission variation | After condition schema |
 | C005 | Distraction, ambiguity, conversation length and instruction complexity | After generators |

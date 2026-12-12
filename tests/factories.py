@@ -38,3 +38,16 @@ def condition_document() -> dict:
         "execution_location": "local", "tool_permissions": ["calculator", "read-files"],
         "budgets": {"context_tokens": 4096, "reasoning_tokens": 0, "output_tokens": 256, "time_limit_ms": 30000},
     }
+
+
+def attempt_document() -> dict:
+    return {
+        "schema_version": 2, "dataset_id": "demo", "dataset_version": "1",
+        "system_id": "example", "condition_id": "unverified", "trial_ids": [0, 1],
+        "responses": [
+            {"task_id": "a", "trial": 0, "status": "ok", "output": "4"},
+            {"task_id": "b", "trial": 0, "status": "timeout", "output": None},
+            {"task_id": "a", "trial": 1, "status": "error", "output": None},
+            {"task_id": "b", "trial": 1, "status": "cancelled", "output": None},
+        ],
+    }

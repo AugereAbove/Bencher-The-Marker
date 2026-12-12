@@ -24,9 +24,12 @@ and runtime versions. Publication uses a flushed temporary file and an exclusive
 hard link; existing destinations are never overwritten.
 
 An optional condition file is parsed before report publication and must match the
-evaluation's system/condition labels. Reports with this provenance use schema `2`;
-reports without it retain schema `1`. Conditions remain unverified and do not change
-grading or activate providers, tools or execution controls.
+evaluation's system/condition labels. Legacy responses produce report schema `2`
+with conditions or `1` without. Explicit attempt records use response schema `2` and
+report schema `3`, validating each task against the declared trial plan and exposing
+status and completion summaries. Conditions remain unverified and do not activate
+providers, tools or execution controls. Failed attempts are retained as non-passes;
+they do not disappear from task/trial denominators.
 
 Reports are byte-identical for identical inputs, options and recorded environment.
 They omit timestamps and paths. This applies to grading saved text, not reproducing

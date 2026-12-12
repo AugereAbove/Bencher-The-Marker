@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from bencher.core import evaluate
 from bencher.report import build_report, sha256, write_report
-from tests.factories import condition_document, dataset_document, encoded, inputs, key_document, response_document
+from tests.factories import attempt_document, condition_document, dataset_document, encoded, inputs, key_document, response_document
 
 
 class CommandTests(unittest.TestCase):
@@ -113,3 +113,21 @@ class CommandTests(unittest.TestCase):
             self.assertFalse((self.root / "report.json").exists())
             self.assertNotIn("secret-value", result.stderr)
             self.assertNotIn(str(path), result.stderr)
+
+    def test_failed_attempts_are_reported_without_hiding_denominators(self) -> None:
+        (self.root / "responses.json").write_bytes(encoded(attempt_document()))
+        result = self.run_cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads((self.root / "report.json").read_bytes())
+        self.assertEqual(report["schema_version"], 3)
+        self.assertEqual(report["summary"]["macro_task_accuracy"], 0.25)
+        self.assertEqual(report["attempt_summary"]["completed_count"], 1)
+        self.assertEqual(report["attempt_summary"]["failed_count"], 3)
+
+    def test_omitted_declared_trial_leaves_no_report(self) -> None:
+        document = attempt_document()
+        document["responses"] = document["responses"][:2]
+        (self.root / "responses.json").write_bytes(encoded(document))
+        result = self.run_cli()
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse((self.root / "report.json").exists())

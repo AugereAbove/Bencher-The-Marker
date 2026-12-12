@@ -3,6 +3,7 @@ import math
 from statistics import NormalDist, fmean
 
 from bencher.core import Evaluation
+from bencher.protocol import AttemptStatus
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,28 @@ class Summary:
     macro_task_accuracy: float
     tasks: tuple[TaskSummary, ...]
     trials: tuple[TrialSummary, ...]
+
+
+@dataclass(frozen=True)
+class AttemptSummary:
+    attempt_count: int
+    completed_count: int
+    failed_count: int
+    completion_rate: float
+    completed_response_accuracy: float | None
+    status_counts: dict[AttemptStatus, int]
+
+
+def summarize_attempts(evaluation: Evaluation) -> AttemptSummary:
+    counts: dict[AttemptStatus, int] = {"ok": 0, "error": 0, "timeout": 0, "cancelled": 0}
+    for score in evaluation.scores:
+        counts[score.status] += 1
+    total = len(evaluation.scores)
+    if not total:
+        raise ValueError("cannot summarize an empty evaluation")
+    completed = counts["ok"]
+    passes = sum(score.passed for score in evaluation.scores if score.status == "ok")
+    return AttemptSummary(total, completed, total - completed, completed / total, passes / completed if completed else None, counts)
 
 
 def wilson(passes: int, total: int, confidence: float = 0.95) -> Interval:

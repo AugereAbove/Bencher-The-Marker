@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 from bencher import __version__
+from bencher.adapters.ollama import DEFAULT_ENDPOINT, DiscoveryError, discover, discovery_report
 from bencher.core import evaluate
 from bencher.protocol import ProtocolError, parse_key, parse_responses, read_input
 from bencher.report import build_report, write_report
@@ -24,8 +25,16 @@ def main(argv: list[str] | None = None) -> int:
     coverage_command = commands.add_parser("coverage", help="Count declared dataset capability annotations.")
     coverage_command.add_argument("--dataset", type=Path, required=True)
     coverage_command.add_argument("--report", type=Path, required=True)
+    discovery_command = commands.add_parser("discover", help="Read local Ollama model metadata without running inference.")
+    discovery_command.add_argument("adapter", choices=("ollama",))
+    discovery_command.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
+    discovery_command.add_argument("--report", type=Path, required=True)
     arguments = parser.parse_args(argv)
     try:
+        if arguments.command == "discover":
+            write_report(arguments.report, discovery_report(discover(arguments.endpoint)))
+            print("discovery complete")
+            return 0
         dataset_bytes = read_input(arguments.dataset)
         dataset = parse_registered_dataset(dataset_bytes)
         if arguments.command == "coverage":
@@ -39,6 +48,9 @@ def main(argv: list[str] | None = None) -> int:
         evaluation = evaluate(dataset, parse_key(key_bytes), parse_responses(response_bytes))
         report = build_report(evaluation, dataset_bytes, key_bytes, response_bytes, arguments.assume_independent_tasks, condition_bytes)
         write_report(arguments.report, report)
+    except DiscoveryError:
+        print("bencher: discovery failed; check the loopback endpoint and local Ollama service", file=sys.stderr)
+        return 2
     except ProtocolError:
         print("bencher: input validation failed; check the versioned schemas and task/trial coverage", file=sys.stderr)
         return 2

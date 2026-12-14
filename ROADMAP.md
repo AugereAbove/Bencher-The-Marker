@@ -25,8 +25,12 @@ and separate completion statistics. Failures remain in scoring denominators.
 Automatic collection, retry provenance and immutable plan/checkpoint integrity
 remain incomplete.
 
-Next: design one execution adapter with isolation, billing boundaries and automatic
-attempt capture before expanding integration breadth.
+Session 7 adds the first read-only adapter discovery operation for Ollama. It lists
+version/model metadata from a loopback endpoint without running inference. Service
+installation, authentication, capabilities and billing remain unverified.
+
+Next: extend one execution adapter with capability/billing provenance, isolation
+and automatic attempt capture before expanding integration breadth.
 
 ## Remaining session planning
 
@@ -49,7 +53,8 @@ increment per active session; random commit targets do not justify expanding sco
 
 ## Adapter backlog
 
-All entries are planned and unimplemented. Verify official documentation before each
+Ollama has read-only metadata discovery; its inference path and all other entries
+remain planned. Verify official documentation before each
 integration. Discover existing authentication without logging credentials; prefer
 permitted subscription execution. Billing uncertainty requires explicit authorization.
 Never silently fall back to paid API credits.

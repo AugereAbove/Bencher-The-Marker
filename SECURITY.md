@@ -1,9 +1,18 @@
 # Security and privacy
 
 The evaluator reads local JSON and executes no model text, plugins, shell commands
-or contributed graders. It makes no provider requests and reads no credentials.
+or contributed graders. Saved-response evaluation makes no provider requests and
+reads no credentials.
 Inputs have byte/list bounds and strict schemas. These are input controls, not
 operating-system CPU, memory, filesystem or network isolation.
+
+The separate Ollama discovery command sends read-only version/model-list requests
+only to explicit HTTP loopback literals. It disables environment proxies and
+redirects, sends no authorization header, bounds response sizes/model counts and
+uses socket timeouts. It never sends evaluation inputs or runs inference. A local
+service is not authenticated, and can itself proxy remote services; discovery does
+not verify inference location or billing. Reports contain potentially private model
+names and digests. See INTEGRATIONS.md for exact restrictions and remaining limits.
 
 Do not use this evaluator to execute untrusted code. No model execution sandbox
 exists. Before harness execution, implement filesystem/network restrictions,

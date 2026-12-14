@@ -35,6 +35,7 @@ No scientifically validated official benchmark or model leaderboard is available
 - Optional per-trial Wilson intervals with an explicit independence assertion.
 - Reproducible reports containing input hashes and software/environment versions.
 - Optional condition manifests recording declared model, harness, tools and budgets.
+- Read-only Ollama version and model discovery through a loopback endpoint.
 - A versioned capability taxonomy and counts of declared task annotations.
 - External development-session state with randomized skips and a 27-session cap.
 
@@ -147,10 +148,16 @@ Protocol parsing, core grading, statistics, taxonomy and reporting are separate 
 modules exposed through the CLI. This is a single local package, with no server,
 database or web interface. See [ARCHITECTURE.md](ARCHITECTURE.md).
 
-Saved-response files are the only implemented execution path. No provider adapters,
-authentication discovery, live local inference, subscription CLI execution, API calls
-or custom executable harnesses are implemented. Their planned scope is recorded in
-[ROADMAP.md](ROADMAP.md). No model execution billing occurs in this slice.
+Saved-response files are the only implemented evaluation execution path. Read-only
+Ollama discovery is available through
+`python -m bencher discover ollama --report ollama-discovery.json`. It reads metadata
+from a loopback service without running inference. See [INTEGRATIONS.md](INTEGRATIONS.md)
+for connection restrictions and limitations. Discovery does not authorize execution
+or establish that listed models run locally.
+
+Authentication discovery, live inference, subscription CLI execution and custom
+executable harnesses remain planned in [ROADMAP.md](ROADMAP.md). No model inference
+requests are implemented.
 
 ## Development and verification
 

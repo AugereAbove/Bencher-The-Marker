@@ -16,6 +16,8 @@
   in evaluation report schema 2; evaluations without manifests retain report schema 1.
 - Added response schema 2 with declared trials and explicit failed attempts, producing
   report schema 3 with status counts, completion rate and completed-response accuracy.
+- Added read-only Ollama version/model discovery with loopback-only transport,
+  response bounds, disabled proxies/redirects and explicit unverified execution status.
 
 Provider execution, sandboxed harnesses, generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

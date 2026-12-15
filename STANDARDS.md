@@ -31,6 +31,7 @@ conformance evidence. Current tests cover only the mechanisms that exist.
 | S024 | Bind optional condition provenance without asserting verified execution | Condition/CLI tests enforce identities, strict fields, budget rules, input hashes and unverified flags |
 | S025 | Retain declared failed attempts and distinguish completion from correctness | Attempt/CLI tests require plan completeness, status/output validity, unchanged denominators and separate completion statistics |
 | S026 | Metadata discovery must not trigger inference or imply execution authorization | Ollama HTTP-fixture tests cover GET-only metadata, loopback restrictions, redirects/proxies, bounds, sanitized errors and unverified billing |
+| S027 | Treat inspected capabilities and routing metadata as unverified provider claims | Inspection fixtures distinguish absent/empty capabilities, validate bounds, prohibit inference/fallbacks and omit private provider fields |
 
 Run the conformance checks with `python -m unittest tests.test_standards -v` or the
 full test suite. The comment scan covers tracked and non-ignored untracked Python

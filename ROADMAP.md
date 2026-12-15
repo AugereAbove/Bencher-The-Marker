@@ -29,6 +29,10 @@ Session 7 adds the first read-only adapter discovery operation for Ollama. It li
 version/model metadata from a loopback endpoint without running inference. Service
 installation, authentication, capabilities and billing remain unverified.
 
+Session 8 adds targeted Ollama inspection of advertised capabilities and remote-routing
+indicators. These claims are unverified and do not authorize execution or establish
+inference location. Live-server compatibility remains unmeasured.
+
 Next: extend one execution adapter with capability/billing provenance, isolation
 and automatic attempt capture before expanding integration breadth.
 
@@ -53,7 +57,7 @@ increment per active session; random commit targets do not justify expanding sco
 
 ## Adapter backlog
 
-Ollama has read-only metadata discovery; its inference path and all other entries
+Ollama has read-only metadata discovery and inspection; its inference path and all other entries
 remain planned. Verify official documentation before each
 integration. Discover existing authentication without logging credentials; prefer
 permitted subscription execution. Billing uncertainty requires explicit authorization.

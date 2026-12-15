@@ -9,7 +9,7 @@ from threading import Thread
 import unittest
 from unittest.mock import patch
 
-from bencher.adapters.ollama import DiscoveryError, MAX_RESPONSE_BYTES, discover, discovery_report, local_endpoint
+from bencher.adapters.ollama import DiscoveryError, MAX_RESPONSE_BYTES, discover, discovery_report, inspect_model, inspection_report, local_endpoint
 from tests.factories import encoded
 
 
@@ -27,8 +27,13 @@ class OllamaTests(unittest.TestCase):
             "/api/tags": (200, encoded(tags_document()), {}),
         }
         requests = self.requests = []
+        bodies = self.bodies = []
 
         class Handler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                bodies.append((self.headers.get("Content-Type"), self.rfile.read(int(self.headers["Content-Length"]))))
+                self.do_GET()
+
             def do_GET(self) -> None:
                 requests.append((self.command, self.path, self.headers.get("Authorization")))
                 status, body, headers = responses.get(self.path, (404, b"private error", {}))
@@ -68,6 +73,99 @@ class OllamaTests(unittest.TestCase):
         self.responses["/api/tags"] = (200, encoded({"models": []}), {})
         self.assertEqual(discover(self.endpoint).models, ())
 
+    def test_inspection_sends_only_model_name_and_filters_private_fields(self) -> None:
+        self.responses["/api/show"] = (200, encoded({
+            "capabilities": ["vision", "completion", "future-capability"],
+            "remote_host": "https://secret:token@private.example", "remote_model": "private-model",
+            "template": "private template", "system": "private prompt", "model_info": {"private": "data"},
+        }), {})
+        result = inspect_model("namespace/custom:latest", self.endpoint)
+        self.assertEqual(self.requests, [("POST", "/api/show", None)])
+        self.assertEqual(self.bodies, [("application/json", encoded({"model": "namespace/custom:latest"}))])
+        report_bytes = inspection_report(result)
+        report = json.loads(report_bytes)
+        self.assertEqual(report["operation"], "inspection")
+        self.assertEqual(report["metadata"]["advertised_capabilities"], ["completion", "future-capability", "vision"])
+        self.assertTrue(report["metadata"]["remote_routing_reported"])
+        self.assertEqual(report["metadata"]["requested_model"], "namespace/custom:latest")
+        for field in ("capabilities_verified", "model_identity_verified", "billing_verified", "execution_authorized"):
+            self.assertFalse(report[field])
+        self.assertEqual(report["inference_location"], "unknown")
+        self.assertNotIn(b"private", report_bytes)
+        self.assertNotIn(b"token", report_bytes)
+        self.assertEqual(report_bytes, inspection_report(inspect_model("namespace/custom:latest", self.endpoint)))
+
+    def test_missing_and_empty_capabilities_remain_distinct(self) -> None:
+        for metadata, expected in (({}, None), ({"capabilities": []}, [])):
+            self.responses["/api/show"] = (200, encoded(metadata), {})
+            report = json.loads(inspection_report(inspect_model("test", self.endpoint)))
+            self.assertEqual(report["metadata"]["advertised_capabilities"], expected)
+            self.assertFalse(report["metadata"]["remote_routing_reported"])
+            self.assertEqual(report["inference_location"], "unknown")
+
+    def test_inspection_validates_capability_bounds_types_and_duplicates(self) -> None:
+        for value in (None, {}, "vision", [None], [1], [True], [""], ["x" * 65], ["private\ntext"], ["vision"] * 2, [f"c{i}" for i in range(129)]):
+            self.responses["/api/show"] = (200, encoded({"capabilities": value}), {})
+            with self.subTest(value=value), self.assertRaises(DiscoveryError):
+                inspect_model("test", self.endpoint)
+        self.responses["/api/show"] = (200, encoded({"capabilities": [f"c{i}" for i in range(128)]}), {})
+        self.assertEqual(len(inspect_model("test", self.endpoint).advertised_capabilities), 128)
+
+    def test_routing_indicators_are_validated_without_retaining_values(self) -> None:
+        for field in ("remote_host", "remote_model"):
+            for value in (None, [], True, 123, "x" * 4097):
+                self.responses["/api/show"] = (200, encoded({field: value}), {})
+                with self.subTest(field=field, value=value), self.assertRaises(DiscoveryError):
+                    inspect_model("test", self.endpoint)
+            for value in ("", "remote"):
+                self.responses["/api/show"] = (200, encoded({field: value}), {})
+                self.assertEqual(inspect_model("test", self.endpoint).remote_routing_reported, bool(value))
+
+    def test_invalid_inspection_inputs_make_no_request(self) -> None:
+        for name in ("", "x" * 257, "name\nsecret", "name?query", "name with spaces"):
+            with patch("bencher.adapters.ollama.build_opener") as opener:
+                with self.assertRaises(DiscoveryError):
+                    inspect_model(name, self.endpoint)
+                opener.assert_not_called()
+        with patch("bencher.adapters.ollama.build_opener") as opener:
+            with self.assertRaises(DiscoveryError):
+                inspect_model("test", "https://ollama.com")
+            opener.assert_not_called()
+
+    def test_inspection_redirects_never_follow_or_retry(self) -> None:
+        for status in (301, 302, 303, 307, 308):
+            self.responses["/api/show"] = (status, b"", {"Location": self.endpoint + "/target"})
+            self.requests.clear()
+            with self.subTest(status=status), self.assertRaises(DiscoveryError):
+                inspect_model("test", self.endpoint)
+            self.assertEqual(self.requests, [("POST", "/api/show", None)])
+
+    def test_inspection_rejects_malformed_oversized_and_error_responses(self) -> None:
+        for status, body in ((404, b"private-token"), (500, b"private-token"), (200, b" " * (MAX_RESPONSE_BYTES + 1)), (200, b"[]"), (200, b'{} garbage'), (200, b'{"capabilities":[],"capabilities":[]}')):
+            self.responses["/api/show"] = (status, body, {})
+            with self.subTest(status=status, length=len(body)), self.assertRaises(DiscoveryError):
+                inspect_model("test", self.endpoint)
+
+    def test_inspection_cli_publishes_exclusively_and_sanitizes_errors(self) -> None:
+        self.responses["/api/show"] = (200, encoded({"capabilities": ["completion"]}), {})
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "inspection.json"
+            command = [sys.executable, "-B", "-m", "bencher", "inspect", "ollama", "--model", "test", "--endpoint", self.endpoint, "--report", str(report)]
+            result = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            original = report.read_bytes()
+            self.assertEqual(json.loads(original)["operation"], "inspection")
+            result = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(report.read_bytes(), original)
+            report.unlink()
+            self.responses["/api/show"] = (500, b"private-token", {})
+            result = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(report.exists())
+            for secret in ("private-token", self.endpoint, "Traceback"):
+                self.assertNotIn(secret, result.stderr)
+
     def test_only_explicit_http_loopback_literals_are_accepted(self) -> None:
         self.assertEqual(local_endpoint(self.endpoint + "/"), self.endpoint)
         self.assertEqual(local_endpoint("http://[::1]:11434"), "http://[::1]:11434")
@@ -92,6 +190,7 @@ class OllamaTests(unittest.TestCase):
             self.assertEqual(self.requests, [("GET", "/api/version", None)])
 
     def test_environment_proxies_hosts_and_credentials_are_not_used(self) -> None:
+        self.responses["/api/show"] = (200, encoded({}), {})
         environment = {**os.environ,
             "HTTP_PROXY": self.endpoint, "http_proxy": self.endpoint,
             "HTTPS_PROXY": self.endpoint, "https_proxy": self.endpoint,
@@ -100,11 +199,11 @@ class OllamaTests(unittest.TestCase):
         }
         result = subprocess.run([
             sys.executable, "-B", "-c",
-            "import sys; from bencher.adapters.ollama import discover; discover(sys.argv[1])",
+            "import sys; from bencher.adapters.ollama import discover, inspect_model; discover(sys.argv[1]); inspect_model('test', sys.argv[1])",
             self.endpoint,
         ], env=environment, capture_output=True, text=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.requests, [("GET", "/api/version", None), ("GET", "/api/tags", None)])
+        self.assertEqual(self.requests, [("GET", "/api/version", None), ("GET", "/api/tags", None), ("POST", "/api/show", None)])
 
     def test_http_and_socket_failures_are_discovery_errors(self) -> None:
         self.responses["/api/version"] = (500, b"private exception", {})

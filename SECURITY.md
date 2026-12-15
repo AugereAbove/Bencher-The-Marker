@@ -14,6 +14,11 @@ service is not authenticated, and can itself proxy remote services; discovery do
 not verify inference location or billing. Reports contain potentially private model
 names and digests. See INTEGRATIONS.md for exact restrictions and remaining limits.
 
+Ollama inspection sends only a model name to `POST /api/show` under the same transport
+controls. It retains advertised capabilities and a routing indicator, omitting raw
+remote addresses, templates and system prompts. Missing routing metadata is not
+evidence of local inference. Capability claims and model identity remain unverified.
+
 Do not use this evaluator to execute untrusted code. No model execution sandbox
 exists. Before harness execution, implement filesystem/network restrictions,
 deadlines, resource limits, credential boundaries and separate grader permissions.

@@ -18,6 +18,8 @@
   report schema 3 with status counts, completion rate and completed-response accuracy.
 - Added read-only Ollama version/model discovery with loopback-only transport,
   response bounds, disabled proxies/redirects and explicit unverified execution status.
+- Added targeted Ollama advertised-capability inspection and remote-routing indicators,
+  with unverified claims and private provider fields excluded from reports.
 
 Provider execution, sandboxed harnesses, generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

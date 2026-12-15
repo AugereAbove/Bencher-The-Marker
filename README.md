@@ -35,7 +35,7 @@ No scientifically validated official benchmark or model leaderboard is available
 - Optional per-trial Wilson intervals with an explicit independence assertion.
 - Reproducible reports containing input hashes and software/environment versions.
 - Optional condition manifests recording declared model, harness, tools and budgets.
-- Read-only Ollama version and model discovery through a loopback endpoint.
+- Read-only Ollama discovery and advertised-capability inspection through a loopback endpoint.
 - A versioned capability taxonomy and counts of declared task annotations.
 - External development-session state with randomized skips and a 27-session cap.
 
@@ -154,6 +154,11 @@ Ollama discovery is available through
 from a loopback service without running inference. See [INTEGRATIONS.md](INTEGRATIONS.md)
 for connection restrictions and limitations. Discovery does not authorize execution
 or establish that listed models run locally.
+
+Inspect a selected model's advertised capabilities with
+`python -m bencher inspect ollama --model namespace/custom:latest --report ollama-inspection.json`.
+These are unverified provider claims. Inspection records remote-routing indicators
+without publishing remote addresses or authorizing execution.
 
 Authentication discovery, live inference, subscription CLI execution and custom
 executable harnesses remain planned in [ROADMAP.md](ROADMAP.md). No model inference

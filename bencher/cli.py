@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 from bencher import __version__
-from bencher.adapters.ollama import DEFAULT_ENDPOINT, DiscoveryError, discover, discovery_report
+from bencher.adapters.ollama import DEFAULT_ENDPOINT, DiscoveryError, discover, discovery_report, inspect_model, inspection_report
 from bencher.core import evaluate
 from bencher.protocol import ProtocolError, parse_key, parse_responses, read_input
 from bencher.report import build_report, write_report
@@ -29,8 +29,17 @@ def main(argv: list[str] | None = None) -> int:
     discovery_command.add_argument("adapter", choices=("ollama",))
     discovery_command.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     discovery_command.add_argument("--report", type=Path, required=True)
+    inspection_command = commands.add_parser("inspect", help="Read advertised Ollama capabilities without running inference.")
+    inspection_command.add_argument("adapter", choices=("ollama",))
+    inspection_command.add_argument("--model", required=True)
+    inspection_command.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
+    inspection_command.add_argument("--report", type=Path, required=True)
     arguments = parser.parse_args(argv)
     try:
+        if arguments.command == "inspect":
+            write_report(arguments.report, inspection_report(inspect_model(arguments.model, arguments.endpoint)))
+            print("inspection complete")
+            return 0
         if arguments.command == "discover":
             write_report(arguments.report, discovery_report(discover(arguments.endpoint)))
             print("discovery complete")
@@ -49,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
         report = build_report(evaluation, dataset_bytes, key_bytes, response_bytes, arguments.assume_independent_tasks, condition_bytes)
         write_report(arguments.report, report)
     except DiscoveryError:
-        print("bencher: discovery failed; check the loopback endpoint and local Ollama service", file=sys.stderr)
+        print("bencher: metadata request failed; check the model, loopback endpoint and local Ollama service", file=sys.stderr)
         return 2
     except ProtocolError:
         print("bencher: input validation failed; check the versioned schemas and task/trial coverage", file=sys.stderr)

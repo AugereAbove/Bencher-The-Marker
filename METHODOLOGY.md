@@ -57,6 +57,14 @@ tests, ranking, power analysis, hierarchical bootstrap, IRT or superiority claim
 
 ## Validity and provenance
 
+Report construction reparses the supplied dataset, key and responses, checks the
+registered taxonomy and recomputes the evaluation before hashing those bytes.
+The supplied evaluation must match, including dataset content, identities, scores,
+attempt statuses and trial plans. This establishes consistency with the reported
+inputs, not their authenticity or historical origin. Different inputs producing the
+same evaluation can still be accepted; hashes identify the actual supplied bytes.
+This check repeats parsing and grading, adding time and memory overhead.
+
 Saved-response system and condition identifiers are user declarations, not verified
 model identities or equivalent experimental settings. A response file cannot prove
 which model generated its text, what tools were used, or whether answers leaked.

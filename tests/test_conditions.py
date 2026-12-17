@@ -5,7 +5,7 @@ from bencher.conditions import parse_conditions
 from bencher.core import evaluate
 from bencher.protocol import ProtocolError
 from bencher.report import build_report, sha256
-from tests.factories import condition_document, encoded, inputs
+from tests.factories import dataset_document, condition_document, encoded, inputs, key_document, response_document
 
 
 class ConditionTests(unittest.TestCase):
@@ -100,32 +100,32 @@ class ConditionTests(unittest.TestCase):
             document = condition_document()
             document[field] = "mismatch"
             with self.subTest(field=field), self.assertRaises(ProtocolError):
-                build_report(evaluation, b"d", b"k", b"r", condition_bytes=encoded(document))
+                build_report(evaluation, encoded(dataset_document()), encoded(key_document()), encoded(response_document()), condition_bytes=encoded(document))
 
     def test_report_includes_unverified_declarations_and_content_hash(self) -> None:
         evaluation = evaluate(*inputs())
         data = encoded(condition_document())
-        report = json.loads(build_report(evaluation, b"d", b"k", b"r", condition_bytes=data))
+        report = json.loads(build_report(evaluation, encoded(dataset_document()), encoded(key_document()), encoded(response_document()), condition_bytes=data))
         self.assertEqual(report["schema_version"], 2)
         self.assertEqual(report["condition_manifest"], condition_document())
         self.assertEqual(report["provenance"]["conditions_sha256"], sha256(data))
         self.assertFalse(report["conditions_verified"])
         self.assertFalse(report["identity_verified"])
         self.assertEqual(report["execution"], "saved-responses-only")
-        self.assertEqual(build_report(evaluation, b"d", b"k", b"r", condition_bytes=data), build_report(evaluation, b"d", b"k", b"r", condition_bytes=data))
+        self.assertEqual(build_report(evaluation, encoded(dataset_document()), encoded(key_document()), encoded(response_document()), condition_bytes=data), build_report(evaluation, encoded(dataset_document()), encoded(key_document()), encoded(response_document()), condition_bytes=data))
 
     def test_changed_budget_changes_report_identity_with_same_labels(self) -> None:
         evaluation = evaluate(*inputs())
-        first = json.loads(build_report(evaluation, b"d", b"k", b"r", condition_bytes=encoded(condition_document())))
+        first = json.loads(build_report(evaluation, encoded(dataset_document()), encoded(key_document()), encoded(response_document()), condition_bytes=encoded(condition_document())))
         document = condition_document()
         document["budgets"]["context_tokens"] = 8192
-        second = json.loads(build_report(evaluation, b"d", b"k", b"r", condition_bytes=encoded(document)))
+        second = json.loads(build_report(evaluation, encoded(dataset_document()), encoded(key_document()), encoded(response_document()), condition_bytes=encoded(document)))
         self.assertEqual(first["condition_id"], second["condition_id"])
         self.assertNotEqual(first["report_id"], second["report_id"])
         self.assertEqual(first["scores"], second["scores"])
 
     def test_no_manifest_preserves_legacy_report_schema(self) -> None:
-        report = json.loads(build_report(evaluate(*inputs()), b"d", b"k", b"r"))
+        report = json.loads(build_report(evaluate(*inputs()), encoded(dataset_document()), encoded(key_document()), encoded(response_document())))
         self.assertEqual(report["schema_version"], 1)
         self.assertNotIn("condition_manifest", report)
         self.assertNotIn("conditions_sha256", report["provenance"])

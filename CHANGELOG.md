@@ -20,6 +20,8 @@
   response bounds, disabled proxies/redirects and explicit unverified execution status.
 - Added targeted Ollama advertised-capability inspection and remote-routing indicators,
   with unverified claims and private provider fields excluded from reports.
+- Required report input bytes to reproduce the supplied evaluation, preventing
+  inconsistent hashes and scores through direct reporting API calls.
 
 Provider execution, sandboxed harnesses, generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

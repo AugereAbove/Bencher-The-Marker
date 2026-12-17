@@ -8,9 +8,10 @@ import tempfile
 
 from bencher import __version__
 from bencher.conditions import parse_conditions
-from bencher.core import Evaluation, GRADER_VERSION
-from bencher.protocol import ProtocolError
+from bencher.core import Evaluation, GRADER_VERSION, evaluate
+from bencher.protocol import ProtocolError, parse_key, parse_responses
 from bencher.stats import summarize, summarize_attempts
+from bencher.taxonomy import parse_registered_dataset
 
 
 def sha256(data: bytes) -> str:
@@ -18,6 +19,9 @@ def sha256(data: bytes) -> str:
 
 
 def build_report(evaluation: Evaluation, dataset_bytes: bytes, key_bytes: bytes, response_bytes: bytes, assume_independent_tasks: bool = False, condition_bytes: bytes | None = None) -> bytes:
+    reproduced = evaluate(parse_registered_dataset(dataset_bytes), parse_key(key_bytes), parse_responses(response_bytes))
+    if evaluation != reproduced:
+        raise ProtocolError("evaluation does not match report inputs")
     manifest = parse_conditions(condition_bytes) if condition_bytes is not None else None
     if manifest is not None and (manifest.id != evaluation.condition_id or manifest.system_id != evaluation.system_id):
         raise ProtocolError("condition manifest identity mismatch")

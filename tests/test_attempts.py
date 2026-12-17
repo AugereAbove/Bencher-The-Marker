@@ -5,7 +5,7 @@ from bencher.core import evaluate
 from bencher.protocol import ProtocolError, parse_key, parse_responses
 from bencher.report import build_report
 from bencher.stats import summarize, summarize_attempts, wilson
-from tests.factories import attempt_document, condition_document, encoded, inputs, key_document, response_document
+from tests.factories import dataset_document, attempt_document, condition_document, encoded, inputs, key_document, response_document
 
 
 class AttemptTests(unittest.TestCase):
@@ -142,7 +142,7 @@ class AttemptTests(unittest.TestCase):
     def test_schema_three_report_preserves_plan_and_failure_provenance(self) -> None:
         document = attempt_document()
         evaluation = self.evaluation(document)
-        report_bytes = build_report(evaluation, b"d", b"k", encoded(document))
+        report_bytes = build_report(evaluation, encoded(dataset_document()), encoded(key_document()), encoded(document))
         report = json.loads(report_bytes)
         self.assertEqual(report["schema_version"], 3)
         self.assertEqual(report["response_schema_version"], 2)
@@ -150,7 +150,7 @@ class AttemptTests(unittest.TestCase):
         self.assertEqual(report["primary_metric"], "completion-adjusted-pass-rate")
         self.assertEqual(report["attempt_summary"]["failed_count"], 3)
         self.assertEqual({score["status"] for score in report["scores"]}, {"ok", "error", "timeout", "cancelled"})
-        with_conditions = json.loads(build_report(evaluation, b"d", b"k", encoded(document), condition_bytes=encoded(condition_document())))
+        with_conditions = json.loads(build_report(evaluation, encoded(dataset_document()), encoded(key_document()), encoded(document), condition_bytes=encoded(condition_document())))
         self.assertEqual(with_conditions["schema_version"], 3)
         self.assertIn("condition_manifest", with_conditions)
         self.assertFalse(with_conditions["conditions_verified"])
@@ -158,7 +158,7 @@ class AttemptTests(unittest.TestCase):
     def test_legacy_reports_retain_their_score_fields_and_schema_versions(self) -> None:
         evaluation = evaluate(*inputs())
         for conditions, expected_version in ((None, 1), (encoded(condition_document()), 2)):
-            report = json.loads(build_report(evaluation, b"d", b"k", b"r", condition_bytes=conditions))
+            report = json.loads(build_report(evaluation, encoded(dataset_document()), encoded(key_document()), encoded(response_document()), condition_bytes=conditions))
             self.assertEqual(report["schema_version"], expected_version)
             self.assertEqual(set(report["scores"][0]), {"task_id", "capability", "trial", "passed"})
             self.assertNotIn("attempt_summary", report)

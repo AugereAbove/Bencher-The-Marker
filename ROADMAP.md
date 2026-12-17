@@ -33,6 +33,10 @@ Session 8 adds targeted Ollama inspection of advertised capabilities and remote-
 indicators. These claims are unverified and do not authorize execution or establish
 inference location. Live-server compatibility remains unmeasured.
 
+Session 9 closes a report API provenance gap by requiring supplied input bytes to
+reproduce the evaluation before report construction. This checks consistency, not
+input authenticity or the origin of saved responses.
+
 Next: extend one execution adapter with capability/billing provenance, isolation
 and automatic attempt capture before expanding integration breadth.
 

@@ -87,8 +87,9 @@ class CommandTests(unittest.TestCase):
 
     def test_changed_inputs_change_report_identity(self) -> None:
         evaluation = evaluate(*inputs())
-        first = build_report(evaluation, b"a", b"b", b"c")
-        second = build_report(evaluation, b"a", b"different", b"c")
+        key = encoded(key_document())
+        first = build_report(evaluation, encoded(dataset_document()), key, encoded(response_document()))
+        second = build_report(evaluation, encoded(dataset_document()), key + b"\n", encoded(response_document()))
         self.assertNotEqual(json.loads(first)["report_id"], json.loads(second)["report_id"])
 
     def test_optional_conditions_are_recorded_without_verifying_execution(self) -> None:

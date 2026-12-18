@@ -37,6 +37,10 @@ Session 9 closes a report API provenance gap by requiring supplied input bytes t
 reproduce the evaluation before report construction. This checks consistency, not
 input authenticity or the origin of saved responses.
 
+Session 10 rejects unpaired Unicode surrogates throughout decoded JSON, including
+metadata and nested keys. Valid surrogate pairs and literal UTF-8 remain equivalent;
+text matching still applies no normalization.
+
 Next: extend one execution adapter with capability/billing provenance, isolation
 and automatic attempt capture before expanding integration breadth.
 

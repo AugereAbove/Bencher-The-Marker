@@ -22,6 +22,8 @@
   with unverified claims and private provider fields excluded from reports.
 - Required report input bytes to reproduce the supplied evaluation, preventing
   inconsistent hashes and scores through direct reporting API calls.
+- Rejected unpaired Unicode surrogates in decoded JSON strings and keys while
+  preserving valid escaped pairs and exact text semantics.
 
 Provider execution, sandboxed harnesses, generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

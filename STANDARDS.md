@@ -33,6 +33,7 @@ conformance evidence. Current tests cover only the mechanisms that exist.
 | S026 | Metadata discovery must not trigger inference or imply execution authorization | Ollama HTTP-fixture tests cover GET-only metadata, loopback restrictions, redirects/proxies, bounds, sanitized errors and unverified billing |
 | S027 | Treat inspected capabilities and routing metadata as unverified provider claims | Inspection fixtures distinguish absent/empty capabilities, validate bounds, prohibit inference/fallbacks and omit private provider fields |
 | S028 | Report inputs must reproduce the supplied evaluation before publication | Report tests reject inconsistent scores, identities, dataset content, statuses and trial plans; valid serialization changes retain their actual byte hashes |
+| S029 | Decoded JSON strings must contain only Unicode scalar values | Protocol tests exhaust unpaired surrogate code points, nested keys/values and valid pair boundaries; CLI tests require sanitized rejection |
 
 Run the conformance checks with `python -m unittest tests.test_standards -v` or the
 full test suite. The comment scan covers tracked and non-ignored untracked Python

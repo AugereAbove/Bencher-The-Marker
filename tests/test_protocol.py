@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from bencher.core import evaluate
@@ -24,6 +25,30 @@ class ProtocolTests(unittest.TestCase):
         for data in (b'{"a":1,"a":2}', b'{"a":NaN}', b'Infinity', b'1e999', b'\xff', b'[] trailing'):
             with self.subTest(data=data), self.assertRaises(ProtocolError):
                 decode_json(data)
+
+    def test_rejects_every_unpaired_surrogate_code_point(self) -> None:
+        for code_point in range(0xD800, 0xE000):
+            data = ('"\\u%04x"' % code_point).encode("ascii")
+            with self.subTest(code_point=code_point), self.assertRaises(ProtocolError):
+                decode_json(data)
+
+    def test_rejects_surrogates_in_nested_values_and_object_keys(self) -> None:
+        for data in (
+            b'{"outer":[{"text":"\\ud800"}]}',
+            b'{"outer":[{"\\udfff":"text"}]}',
+            b'"\\ud800x\\udc00"', b'"\\udc00\\ud800"',
+            b'["\\ud800","\\udc00"]',
+        ):
+            with self.subTest(data=data), self.assertRaises(ProtocolError):
+                decode_json(data)
+
+    def test_valid_surrogate_pairs_and_scalar_boundaries_are_preserved(self) -> None:
+        for code_point in (0, 0xD7FF, 0xE000, 0xFFFF, 0x10000, 0x1F600, 0x10FFFF):
+            text = chr(code_point)
+            escaped = json.dumps({text: [text]}, ensure_ascii=True).encode("ascii")
+            literal = json.dumps({text: [text]}, ensure_ascii=False).encode("utf-8")
+            self.assertEqual(decode_json(escaped), {text: [text]})
+            self.assertEqual(decode_json(literal), {text: [text]})
 
     def test_strict_schema(self) -> None:
         for version in (True, "1", 2):

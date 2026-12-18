@@ -12,6 +12,9 @@ Inputs are UTF-8 JSON files without a byte-order mark. Every record must contain
 exactly the fields listed below: all are required, and unknown fields are rejected
 at every object level. Duplicate JSON keys, including equivalent escaped keys,
 are rejected at any nesting depth. Non-finite numbers and malformed JSON are rejected.
+Unpaired Unicode surrogates are rejected in all decoded strings, including object
+keys and nested values. Valid escaped surrogate pairs decode to their Unicode
+scalar value, exactly as literal UTF-8 does. No Unicode normalization is applied.
 
 Each file may contain at most 16 MiB (16,777,216 bytes), including whitespace and
 JSON escaping. Each task, answer, response or accepted-answer list must contain

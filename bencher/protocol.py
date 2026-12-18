@@ -37,6 +37,20 @@ def finite_float(value: str) -> float:
     return number
 
 
+def validate_unicode(value: JsonValue) -> None:
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, str):
+            if any(0xD800 <= ord(character) <= 0xDFFF for character in item):
+                raise ProtocolError("unpaired Unicode surrogate")
+        elif isinstance(item, dict):
+            pending.extend(item.keys())
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+
+
 def decode_json(data: bytes) -> JsonValue:
     if len(data) > MAX_INPUT_BYTES:
         raise ProtocolError("input exceeds byte limit")
@@ -44,6 +58,7 @@ def decode_json(data: bytes) -> JsonValue:
         value: JsonValue = json.loads(data.decode("utf-8"), object_pairs_hook=unique_object, parse_constant=reject_constant, parse_float=finite_float)
     except (UnicodeError, json.JSONDecodeError, RecursionError, ValueError) as error:
         raise ProtocolError("invalid JSON input") from error
+    validate_unicode(value)
     return value
 
 

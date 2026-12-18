@@ -68,6 +68,16 @@ class CommandTests(unittest.TestCase):
         self.assertNotIn("secret-token", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_unpaired_surrogate_fails_without_exposing_private_content(self) -> None:
+        document = response_document()
+        document["responses"][0]["output"] = "private-token-\ud800"
+        (self.root / "responses.json").write_bytes(json.dumps(document, ensure_ascii=True).encode("ascii"))
+        result = self.run_cli()
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse((self.root / "report.json").exists())
+        for forbidden in ("private-token", "Traceback", str(self.root), "ud800"):
+            self.assertNotIn(forbidden, result.stderr)
+
     def test_existing_report_and_input_are_not_overwritten(self) -> None:
         for destination in ("report.json", "responses.json"):
             path = self.root / destination

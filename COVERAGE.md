@@ -10,7 +10,7 @@ validity. No official benchmark has validated coverage.
 
 | Capability family | Current evidence | Debt |
 | --- | --- | --- |
-| Logical, causal, inductive, deductive, abductive, counterfactual reasoning | None | Validated independent tasks and graders |
+| Logical, causal, inductive, deductive, abductive, counterfactual reasoning | Generated state-machine software fixtures annotated deductive; construct validity unverified | Validated independent tasks and graders |
 | Mathematics and formal proofs | Arithmetic software test cases only | Difficulty calibration and formal verifiers |
 | Programming and software engineering | None | Isolated graders and maintenance tasks |
 | Scientific reasoning | None | Independent hypotheses and ground truth |
@@ -45,6 +45,7 @@ validity. No official benchmark has validated coverage.
 | C014 | Context × instruction complexity × conversation length | Unmeasured |
 | C015 | Resource budget × failure × tool-assistance interactions | Unmeasured |
 | C016 | Independent construct validation and task-family sampling | Release blocker |
+| C017 | State-machine generator shortcut, duplication and difficulty validation | Partial: independent solver fixtures and duplicate counts; no empirical model study or calibrated difficulty |
 
 Review debt each active session. Resolving debt requires identifying the dataset,
 conditions, sampling units, graders and limitations of the supporting evidence.

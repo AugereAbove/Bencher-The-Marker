@@ -24,6 +24,8 @@
   inconsistent hashes and scores through direct reporting API calls.
 - Rejected unpaired Unicode surrogates in decoded JSON strings and keys while
   preserving valid escaped pairs and exact text semantics.
+- Added seeded state-machine task generation with separate answer keys, regeneration
+  manifests, solver cross-checks and independently solved end-to-end fixtures.
 
-Provider execution, sandboxed harnesses, generated benchmarks, comparative statistics,
+Provider execution, sandboxed harnesses, validated generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

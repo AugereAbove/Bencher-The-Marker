@@ -8,18 +8,19 @@ Bencher currently uses a single Python package with no runtime dependencies.
 | Condition provenance | `conditions.py`: declared execution settings with strict parsing and identity binding in reports |
 | Adapter metadata | `adapters/ollama.py`: bounded read-only loopback discovery and advertised-capability inspection |
 | Bencher Core | `core.py`: dataset alignment, balanced trials and exact grading |
-| Bencher CLI | `cli.py`, `__main__.py`: evaluate, coverage, Ollama discovery and inspection commands |
+| Bencher CLI | `cli.py`, `__main__.py`: evaluate, coverage, forge, Ollama discovery and inspection commands |
 | Bencher Stats | `stats.py`: descriptive summaries and conditional Wilson intervals |
 | Bencher Registry | `taxonomy.py`, `taxonomy.json`: versioned capability identifiers |
 | Bencher SDK | Importable modules; public API stability is not guaranteed yet |
 | Bencher Studio | Planned; no UI exists |
-| Bencher Forge | Planned procedural task generation |
+| Bencher Forge | `forge.py`: seeded state-machine tasks, separate keys, solver checks and generation manifests |
 | Bencher Meta | Planned benchmark validity and release gates; grader unit tests exist |
 | Bencher Index | Planned comparable-result catalog |
 | Bencher Research | Methodology and coverage documents; no research service |
 
-The CLI loads each bounded input once. Registered dataset annotations are checked
-against the packaged taxonomy. Core evaluation aligns the dataset, key and responses
+The CLI reads bounded input bytes, and report construction reparses them to check
+that they reproduce the supplied evaluation. Registered dataset annotations are
+checked against the packaged taxonomy. Core evaluation aligns dataset, key and responses
 before scoring. Reports include scores, summaries, declared identities, input hashes
 and runtime versions. Publication uses a flushed temporary file and an exclusive
 hard link; existing destinations are never overwritten.

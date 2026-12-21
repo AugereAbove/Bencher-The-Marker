@@ -41,6 +41,10 @@ Session 10 rejects unpaired Unicode surrogates throughout decoded JSON, includin
 metadata and nested keys. Valid surrogate pairs and literal UTF-8 remain equivalent;
 text matching still applies no normalization.
 
+Session 11 adds the first Forge generator: seeded state-machine prompts, separate
+keys and a reproducibility manifest. Two generation solvers and a backward solver
+in tests check ground truth. Scientific validation remains open under C017.
+
 Next: extend one execution adapter with capability/billing provenance, isolation
 and automatic attempt capture before expanding integration breadth.
 

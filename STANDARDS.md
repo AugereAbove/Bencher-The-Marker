@@ -34,6 +34,7 @@ conformance evidence. Current tests cover only the mechanisms that exist.
 | S027 | Treat inspected capabilities and routing metadata as unverified provider claims | Inspection fixtures distinguish absent/empty capabilities, validate bounds, prohibit inference/fallbacks and omit private provider fields |
 | S028 | Report inputs must reproduce the supplied evaluation before publication | Report tests reject inconsistent scores, identities, dataset content, statuses and trial plans; valid serialization changes retain their actual byte hashes |
 | S029 | Decoded JSON strings must contain only Unicode scalar values | Protocol tests exhaust unpaired surrogate code points, nested keys/values and valid pair boundaries; CLI tests require sanitized rejection |
+| S030 | Generated tasks require reproducible provenance, separate keys and independently checked ground truth | Forge fixtures compare simulation/composition with backward solving of rendered prompts, pin a known machine, verify byte hashes and exercise grading/publication failures |
 
 Run the conformance checks with `python -m unittest tests.test_standards -v` or the
 full test suite. The comment scan covers tracked and non-ignored untracked Python

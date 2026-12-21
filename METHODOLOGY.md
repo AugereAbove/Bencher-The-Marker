@@ -79,6 +79,10 @@ Exact matching measures agreement with an answer key; it does not establish cons
 validity, broad intelligence, grader completeness or absence of contamination.
 
 The bundled examples exercise software behavior and are not an official benchmark.
+Forge's state-machine tasks likewise remain experimental software fixtures. Solver
+agreement supports deterministic ground truth but does not establish construct
+validity, calibrated difficulty or contamination resistance. Related seeded variants
+and duplicate prompts must not be assumed independent; see FORGE.md and C017.
 No official evaluation or release has passed independent scientific validation.
 Future release gates must include grader challenge cases, construct and predictive
 validity evidence, contamination analysis, sampling review, difficulty calibration,

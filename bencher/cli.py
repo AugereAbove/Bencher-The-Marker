@@ -6,6 +6,7 @@ import sys
 from bencher import __version__
 from bencher.adapters.ollama import DEFAULT_ENDPOINT, DiscoveryError, discover, discovery_report, inspect_model, inspection_report
 from bencher.core import evaluate
+from bencher.forge import generate_state_machine, write_generated
 from bencher.protocol import ProtocolError, parse_key, parse_responses, read_input
 from bencher.report import build_report, write_report
 from bencher.taxonomy import coverage, parse_registered_dataset
@@ -34,8 +35,18 @@ def main(argv: list[str] | None = None) -> int:
     inspection_command.add_argument("--model", required=True)
     inspection_command.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     inspection_command.add_argument("--report", type=Path, required=True)
+    forge_command = commands.add_parser("forge", help="Generate experimental state-machine tasks and a separate private key.")
+    forge_command.add_argument("generator", choices=("state-machine",))
+    forge_command.add_argument("--seed", type=int, required=True)
+    forge_command.add_argument("--tasks", type=int, default=20)
+    forge_command.add_argument("--steps", type=int, default=12)
+    forge_command.add_argument("--directory", type=Path, required=True)
     arguments = parser.parse_args(argv)
     try:
+        if arguments.command == "forge":
+            write_generated(arguments.directory, generate_state_machine(arguments.seed, arguments.tasks, arguments.steps))
+            print("generation complete")
+            return 0
         if arguments.command == "inspect":
             write_report(arguments.report, inspection_report(inspect_model(arguments.model, arguments.endpoint)))
             print("inspection complete")

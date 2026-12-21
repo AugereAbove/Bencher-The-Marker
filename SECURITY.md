@@ -25,7 +25,12 @@ deadlines, resource limits, credential boundaries and separate grader permission
 Hidden fixtures must never enter evaluated-system inputs.
 
 Store private datasets and answer keys outside public repositories and future model
-workspaces. Separate answer-key files support separation but do not enforce permissions.
+workspaces. Forge creates dataset/key/manifest files together in a new directory;
+move only the prompts into evaluated-system inputs. The manifest's seed regenerates
+the key, so keep both private. Generation uses no model or network, inherits local
+file permissions and can leave partial output on a filesystem failure. See FORGE.md.
+
+Separate answer-key files support separation but do not enforce permissions.
 Test answers in this repository are public software fixtures.
 
 Reports omit prompts, responses, answers and local paths. Normal validation and

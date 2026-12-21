@@ -37,6 +37,7 @@ No scientifically validated official benchmark or model leaderboard is available
 - Optional condition manifests recording declared model, harness, tools and budgets.
 - Read-only Ollama discovery and advertised-capability inspection through a loopback endpoint.
 - A versioned capability taxonomy and counts of declared task annotations.
+- Reproducible state-machine task generation with separate answer keys and solver checks.
 - External development-session state with randomized skips and a 27-session cap.
 
 ## Installation
@@ -54,6 +55,12 @@ On Linux and macOS, use `.venv/bin/python` in place of `.venv\Scripts\python`.
 For source development, `python -m bencher` also works directly from the checkout.
 
 ## Usage
+
+Generate experimental tasks with
+`python -m bencher forge state-machine --seed 42 --directory generated`.
+Only prompts from `generated/dataset.json` belong in evaluated-system inputs.
+Keep `key.json` and the regeneration manifest private. See [FORGE.md](FORGE.md)
+for parameters, reproducibility, output handling and scientific limitations.
 
 Prepare three UTF-8 JSON files. The basic examples use `schema_version: 1`; unknown
 fields are rejected. Keep production answer keys private.

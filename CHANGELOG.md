@@ -26,6 +26,8 @@
   preserving valid escaped pairs and exact text semantics.
 - Added seeded state-machine task generation with separate answer keys, regeneration
   manifests, solver cross-checks and independently solved end-to-end fixtures.
+- Added read-only Forge bundle verification against regenerated data, keys and
+  complete manifest metadata, with bounded inputs and sanitized CLI errors.
 
 Provider execution, sandboxed harnesses, validated generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

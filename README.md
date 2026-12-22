@@ -61,6 +61,8 @@ Generate experimental tasks with
 Only prompts from `generated/dataset.json` belong in evaluated-system inputs.
 Keep `key.json` and the regeneration manifest private. See [FORGE.md](FORGE.md)
 for parameters, reproducibility, output handling and scientific limitations.
+Check an existing bundle with `python -m bencher verify forge --directory generated`.
+This verifies reproducibility and file consistency, not scientific validity.
 
 Prepare three UTF-8 JSON files. The basic examples use `schema_version: 1`; unknown
 fields are rejected. Keep production answer keys private.

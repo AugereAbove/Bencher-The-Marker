@@ -6,7 +6,7 @@ import sys
 from bencher import __version__
 from bencher.adapters.ollama import DEFAULT_ENDPOINT, DiscoveryError, discover, discovery_report, inspect_model, inspection_report
 from bencher.core import evaluate
-from bencher.forge import generate_state_machine, write_generated
+from bencher.forge import generate_state_machine, verify_generated, write_generated
 from bencher.protocol import ProtocolError, parse_key, parse_responses, read_input
 from bencher.report import build_report, write_report
 from bencher.taxonomy import coverage, parse_registered_dataset
@@ -41,8 +41,15 @@ def main(argv: list[str] | None = None) -> int:
     forge_command.add_argument("--tasks", type=int, default=20)
     forge_command.add_argument("--steps", type=int, default=12)
     forge_command.add_argument("--directory", type=Path, required=True)
+    verification_command = commands.add_parser("verify", help="Check a Forge bundle against its generation manifest.")
+    verification_command.add_argument("artifact", choices=("forge",))
+    verification_command.add_argument("--directory", type=Path, required=True)
     arguments = parser.parse_args(argv)
     try:
+        if arguments.command == "verify":
+            verify_generated(arguments.directory)
+            print("verification complete")
+            return 0
         if arguments.command == "forge":
             write_generated(arguments.directory, generate_state_machine(arguments.seed, arguments.tasks, arguments.steps))
             print("generation complete")

@@ -37,6 +37,28 @@ Files use normal local filesystem permissions; directory separation is not a san
 
 ## Reproducibility contract
 
+Verify an existing bundle before using it:
+
+```text
+python -m bencher verify forge --directory generated
+```
+
+Verification reads only `manifest.json`, `dataset.json` and `key.json`, each through
+the 16 MiB input limit. It accepts only the implemented generator version and valid
+generation parameters, regenerates the expected bundle with its solver checks, then
+compares every manifest field and the exact generated dataset/key bytes. Unknown,
+missing or incorrectly typed manifest fields fail. Manifest JSON whitespace and key
+order may differ; dataset/key whitespace changes fail because their hashes and
+regenerated identity refer to exact bytes. Manually edited datasets are outside this
+verification contract and can still be graded through the ordinary evaluator.
+
+Success prints `verification complete` and exits 0. Missing files, invalid data and
+inconsistent bundles exit 2 with sanitized errors. No files are created or repaired;
+unsupported versions have no fallback. Verification checks the bytes read at that
+time and does not lock the directory against concurrent edits. It is not a signature,
+proof of authorship, contamination check or scientific validity assessment. Keep the
+private key and manifest outside evaluated-system access even after verification.
+
 For task index `i` starting at zero, encode `state-machine-v1:<seed>:<i>` as ASCII
 using canonical decimal integers. SHAKE-256 supplies `9 + steps` bytes. The first
 eight bytes, masked with `3`, define destination states in source-state order

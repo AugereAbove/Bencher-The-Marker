@@ -45,6 +45,10 @@ Session 11 adds the first Forge generator: seeded state-machine prompts, separat
 keys and a reproducibility manifest. Two generation solvers and a backward solver
 in tests check ground truth. Scientific validation remains open under C017.
 
+Session 12 adds read-only Forge bundle verification, reproducing the declared
+generator and checking all metadata plus exact dataset/key bytes. It provides
+consistency evidence, not artifact authenticity or scientific release approval.
+
 Next: extend one execution adapter with capability/billing provenance, isolation
 and automatic attempt capture before expanding integration breadth.
 

@@ -3,7 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from bencher.protocol import ProtocolError, parse_key
+from bencher.protocol import ProtocolError, decode_json, parse_key, read_input
 from bencher.report import sha256, write_report
 from bencher.taxonomy import parse_registered_dataset
 
@@ -77,3 +77,21 @@ def write_generated(directory: Path, benchmark: GeneratedBenchmark) -> None:
     write_report(directory / "dataset.json", benchmark.dataset)
     write_report(directory / "key.json", benchmark.key)
     write_report(directory / "manifest.json", benchmark.manifest)
+
+
+def verify_generated(directory: Path) -> None:
+    manifest = decode_json(read_input(directory / "manifest.json"))
+    if not isinstance(manifest, dict):
+        raise ProtocolError("invalid generation manifest")
+    seed, task_count, steps = manifest.get("seed"), manifest.get("task_count"), manifest.get("steps")
+    if type(seed) is not int or type(task_count) is not int or type(steps) is not int:
+        raise ProtocolError("invalid generation parameters")
+    if manifest.get("generator") != GENERATOR_VERSION:
+        raise ProtocolError("unsupported generator version")
+    expected = generate_state_machine(seed, task_count, steps)
+    if encode_document(manifest) != expected.manifest:
+        raise ProtocolError("generation manifest does not reproduce")
+    dataset = read_input(directory / "dataset.json")
+    key = read_input(directory / "key.json")
+    if dataset != expected.dataset or key != expected.key:
+        raise ProtocolError("generated files do not reproduce")

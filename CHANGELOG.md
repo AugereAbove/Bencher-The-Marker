@@ -28,6 +28,8 @@
   manifests, solver cross-checks and independently solved end-to-end fixtures.
 - Added read-only Forge bundle verification against regenerated data, keys and
   complete manifest metadata, with bounded inputs and sanitized CLI errors.
+- Added Meta dataset audits for exact repeated prompts, with task-ID groups,
+  descriptive counts and input hashes while omitting prompt text.
 
 Provider execution, sandboxed harnesses, validated generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

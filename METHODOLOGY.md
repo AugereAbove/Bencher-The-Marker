@@ -57,6 +57,11 @@ tests, ranking, power analysis, hierarchical bootstrap, IRT or superiority claim
 
 ## Validity and provenance
 
+`bencher audit` identifies exactly repeated dataset prompts and reports affected
+task IDs without including prompt text. It supports reviewing sampling design;
+absence of exact repeats does not establish independence, and findings do not
+define an effective sample size or automatically change evaluation. See META.md.
+
 Report construction reparses the supplied dataset, key and responses, checks the
 registered taxonomy and recomputes the evaluation before hashing those bytes.
 The supplied evaluation must match, including dataset content, identities, scores,

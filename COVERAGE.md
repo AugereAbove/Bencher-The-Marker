@@ -46,6 +46,7 @@ validity. No official benchmark has validated coverage.
 | C015 | Resource budget × failure × tool-assistance interactions | Unmeasured |
 | C016 | Independent construct validation and task-family sampling | Release blocker |
 | C017 | State-machine generator shortcut, duplication and difficulty validation | Partial: independent solver fixtures and duplicate counts; no empirical model study or calibrated difficulty |
+| C018 | Redundant measurements and dependence across task families | Partial: exact repeated-prompt audit; semantic/template overlap and sampling independence unverified |
 
 Review debt each active session. Resolving debt requires identifying the dataset,
 conditions, sampling units, graders and limitations of the supporting evidence.

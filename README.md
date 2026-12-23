@@ -38,6 +38,7 @@ No scientifically validated official benchmark or model leaderboard is available
 - Read-only Ollama discovery and advertised-capability inspection through a loopback endpoint.
 - A versioned capability taxonomy and counts of declared task annotations.
 - Reproducible state-machine task generation with separate answer keys and solver checks.
+- Dataset audits identifying exact repeated prompts without publishing prompt text.
 - External development-session state with randomized skips and a 27-session cap.
 
 ## Installation
@@ -63,6 +64,10 @@ Keep `key.json` and the regeneration manifest private. See [FORGE.md](FORGE.md)
 for parameters, reproducibility, output handling and scientific limitations.
 Check an existing bundle with `python -m bencher verify forge --directory generated`.
 This verifies reproducibility and file consistency, not scientific validity.
+
+Audit any registered dataset with
+`python -m bencher audit --dataset dataset.json --report audit.json`.
+See [META.md](META.md) for counts, privacy and interpretation limits.
 
 Prepare three UTF-8 JSON files. The basic examples use `schema_version: 1`; unknown
 fields are rejected. Keep production answer keys private.

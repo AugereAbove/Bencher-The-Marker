@@ -7,6 +7,7 @@ from bencher import __version__
 from bencher.adapters.ollama import DEFAULT_ENDPOINT, DiscoveryError, discover, discovery_report, inspect_model, inspection_report
 from bencher.core import evaluate
 from bencher.forge import generate_state_machine, verify_generated, write_generated
+from bencher.meta import audit_dataset
 from bencher.protocol import ProtocolError, parse_key, parse_responses, read_input
 from bencher.report import build_report, write_report
 from bencher.taxonomy import coverage, parse_registered_dataset
@@ -44,8 +45,15 @@ def main(argv: list[str] | None = None) -> int:
     verification_command = commands.add_parser("verify", help="Check a Forge bundle against its generation manifest.")
     verification_command.add_argument("artifact", choices=("forge",))
     verification_command.add_argument("--directory", type=Path, required=True)
+    audit_command = commands.add_parser("audit", help="Find exact repeated dataset prompts without model execution.")
+    audit_command.add_argument("--dataset", type=Path, required=True)
+    audit_command.add_argument("--report", type=Path, required=True)
     arguments = parser.parse_args(argv)
     try:
+        if arguments.command == "audit":
+            write_report(arguments.report, audit_dataset(read_input(arguments.dataset)))
+            print("dataset audit complete")
+            return 0
         if arguments.command == "verify":
             verify_generated(arguments.directory)
             print("verification complete")

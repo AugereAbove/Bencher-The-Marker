@@ -36,6 +36,7 @@ conformance evidence. Current tests cover only the mechanisms that exist.
 | S029 | Decoded JSON strings must contain only Unicode scalar values | Protocol tests exhaust unpaired surrogate code points, nested keys/values and valid pair boundaries; CLI tests require sanitized rejection |
 | S030 | Generated tasks require reproducible provenance, separate keys and independently checked ground truth | Forge fixtures compare simulation/composition with backward solving of rendered prompts, pin a known machine, verify byte hashes and exercise grading/publication failures |
 | S031 | Forge bundle verification must reproduce data and metadata without modifying the bundle | Verification fixtures reject altered keys/hashes, invalid manifests, missing/oversized files and unsupported versions; CLI checks sanitize errors and create no outputs |
+| S032 | Dataset audits must bind the input bytes and disclose the limits of exact-repeat findings | Meta tests cover counts, cross-label groups, exact text semantics, deterministic ordering, input hashes, unverified flags, private-content omission and exclusive CLI publication |
 
 Run the conformance checks with `python -m unittest tests.test_standards -v` or the
 full test suite. The comment scan covers tracked and non-ignored untracked Python

@@ -53,6 +53,10 @@ Session 13 introduces the first Meta dataset audit: exact repeated-prompt groups
 descriptive counts and input hashing without prompt disclosure. Dependence and
 semantic redundancy remain open under C018; this is not a release approval gate.
 
+Session 14 indexes accepted alternatives for grading, avoiding repeated tuple scans.
+Operation-count regression fixtures, collision tests and a maximum-list fixture
+check lookup work and unchanged semantics; no end-to-end speed claim is made.
+
 Next: extend one execution adapter with capability/billing provenance, isolation
 and automatic attempt capture before expanding integration breadth.
 

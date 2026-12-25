@@ -7,7 +7,7 @@ Bencher currently uses a single Python package with no runtime dependencies.
 | Bencher Protocol | `protocol.py`: immutable records, strict JSON parsers and bounds |
 | Condition provenance | `conditions.py`: declared execution settings with strict parsing and identity binding in reports |
 | Adapter metadata | `adapters/ollama.py`: bounded read-only loopback discovery and advertised-capability inspection |
-| Bencher Core | `core.py`: dataset alignment, balanced trials and exact grading |
+| Bencher Core | `core.py`: dataset alignment, balanced trials and exact grading with per-task accepted-answer hash lookups |
 | Bencher CLI | `cli.py`, `__main__.py`: evaluate, coverage, audit, forge/verify, Ollama discovery and inspection commands |
 | Bencher Stats | `stats.py`: descriptive summaries and conditional Wilson intervals |
 | Bencher Registry | `taxonomy.py`, `taxonomy.json`: versioned capability identifiers |
@@ -40,3 +40,9 @@ constructing dataclasses directly must preserve their invariants.
 
 Development scheduling is separate. `tools/session.py` stores local state outside
 Git. The app supplies recurring execution; the repository supplies only the gate.
+
+Each evaluation builds immutable hash sets from accepted alternatives once per task.
+This avoids rescanning every alternative for every response under normal hash-table
+behavior, at the cost of additional memory for the lookup sets. It preserves exact
+string equality, failure handling and grader version `exact-match-v1`. Hash collisions
+can still degrade lookup cost; this is not a CPU or memory isolation mechanism.

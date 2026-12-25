@@ -29,7 +29,7 @@ def evaluate(dataset: Dataset, key: AnswerKey, responses: ResponseSet) -> Evalua
     if (key.dataset_id, key.dataset_version) != identity or (responses.dataset_id, responses.dataset_version) != identity:
         raise ProtocolError("dataset identity mismatch")
     tasks = {task.id: task for task in dataset.tasks}
-    answers = {answer.task_id: answer.accepted for answer in key.answers}
+    answers = {answer.task_id: frozenset(answer.accepted) for answer in key.answers}
     if set(answers) != set(tasks):
         raise ProtocolError("answer key must cover exactly the dataset tasks")
     if {response.task_id for response in responses.responses} != set(tasks):

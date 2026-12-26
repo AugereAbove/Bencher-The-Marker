@@ -32,6 +32,8 @@
   descriptive counts and input hashes while omitting prompt text.
 - Indexed accepted alternatives once per task during grading to avoid repeated
   linear scans, preserving exact-match and failed-attempt semantics.
+- Stabilized Wilson quantiles near confidence one and made all-failure/all-pass
+  boundary endpoints exact, with independent numerical reference tests.
 
 Provider execution, sandboxed harnesses, validated generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

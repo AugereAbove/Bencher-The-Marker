@@ -70,13 +70,15 @@ def wilson(passes: int, total: int, confidence: float = 0.95) -> Interval:
         raise ValueError("invalid binomial counts")
     if isinstance(confidence, bool) or not math.isfinite(confidence) or not 0 < confidence < 1:
         raise ValueError("confidence must be finite and between zero and one")
-    quantile = NormalDist().inv_cdf((1 + confidence) / 2)
+    quantile = -NormalDist().inv_cdf((1 - confidence) / 2)
     squared = quantile * quantile
     proportion = passes / total
     denominator = 1 + squared / total
     center = (proportion + squared / (2 * total)) / denominator
     radius = quantile * math.sqrt(proportion * (1 - proportion) / total + squared / (4 * total * total)) / denominator
-    return Interval("wilson-score", confidence, max(0.0, center - radius), min(1.0, center + radius), "task within one trial", "independent tasks sampled from a common target population")
+    lower = 0.0 if passes == 0 else max(0.0, center - radius)
+    upper = 1.0 if passes == total else min(1.0, center + radius)
+    return Interval("wilson-score", confidence, lower, upper, "task within one trial", "independent tasks sampled from a common target population")
 
 
 def summarize(evaluation: Evaluation, assume_independent_tasks: bool = False) -> Summary:

@@ -57,6 +57,10 @@ Session 14 indexes accepted alternatives for grading, avoiding repeated tuple sc
 Operation-count regression fixtures, collision tests and a maximum-list fixture
 check lookup work and unchanged semantics; no end-to-end speed claim is made.
 
+Session 15 fixes Wilson quantile rounding near confidence one and validates bounds
+against independent numerical references. Statistical sampling assumptions and the
+remaining comparative statistics backlog are unchanged.
+
 Next: extend one execution adapter with capability/billing provenance, isolation
 and automatic attempt capture before expanding integration breadth.
 

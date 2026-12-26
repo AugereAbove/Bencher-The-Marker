@@ -38,6 +38,7 @@ conformance evidence. Current tests cover only the mechanisms that exist.
 | S031 | Forge bundle verification must reproduce data and metadata without modifying the bundle | Verification fixtures reject altered keys/hashes, invalid manifests, missing/oversized files and unsupported versions; CLI checks sanitize errors and create no outputs |
 | S032 | Dataset audits must bind the input bytes and disclose the limits of exact-repeat findings | Meta tests cover counts, cross-label groups, exact text semantics, deterministic ordering, input hashes, unverified flags, private-content omission and exclusive CLI publication |
 | S033 | Exact grading must avoid rescanning all alternatives for every response under normal hash behavior | Lookup tests count equality operations, exercise collisions and maximum accepted lists, and compare exact text/failure semantics against tuple membership |
+| S034 | Wilson calculations must handle representable confidence boundaries without invalid quantiles | Numerical fixtures use an independent erfc quantile search and decimal score roots, with finite ordered bounds, complement symmetry and exact boundary endpoints |
 
 Run the conformance checks with `python -m unittest tests.test_standards -v` or the
 full test suite. The comment scan covers tracked and non-ignored untracked Python

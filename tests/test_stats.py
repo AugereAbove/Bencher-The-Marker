@@ -1,3 +1,5 @@
+from decimal import Decimal, localcontext
+import math
 import unittest
 
 from bencher.core import evaluate
@@ -7,6 +9,41 @@ from tests.factories import encoded, inputs, response_document
 
 
 class StatisticsTests(unittest.TestCase):
+    def test_extreme_confidence_agrees_with_independent_numerical_reference(self) -> None:
+        for confidence in (0.95, 0.999999, math.nextafter(1.0, 0.0)):
+            low, high = 0.0, 12.0
+            for _ in range(100):
+                midpoint = (low + high) / 2
+                if math.erfc(midpoint / math.sqrt(2)) > 1 - confidence:
+                    low = midpoint
+                else:
+                    high = midpoint
+            with localcontext() as context:
+                context.prec = 60
+                squared = Decimal((low + high) / 2) ** 2
+                for passes, total in ((0, 1), (1, 1), (1, 2), (3, 10), (0, 100000), (99999, 100000)):
+                    count, size = Decimal(passes), Decimal(total)
+                    root = (squared ** 2 + 4 * squared * count * (1 - count / size)).sqrt()
+                    expected_lower = (2 * count + squared - root) / (2 * (size + squared))
+                    expected_upper = (2 * count + squared + root) / (2 * (size + squared))
+                    interval = wilson(passes, total, confidence)
+                    with self.subTest(confidence=confidence, passes=passes, total=total):
+                        self.assertAlmostEqual(interval.lower, float(expected_lower), places=14)
+                        self.assertAlmostEqual(interval.upper, float(expected_upper), places=14)
+
+    def test_representable_confidence_boundaries_remain_finite_and_ordered(self) -> None:
+        for confidence in (math.nextafter(0.0, 1.0), 1e-10, 0.5, 0.99, math.nextafter(1.0, 0.0)):
+            for passes in range(11):
+                interval = wilson(passes, 10, confidence)
+                self.assertTrue(math.isfinite(interval.lower))
+                self.assertTrue(math.isfinite(interval.upper))
+                self.assertLessEqual(0, interval.lower)
+                self.assertLessEqual(interval.lower, interval.upper)
+                self.assertLessEqual(interval.upper, 1)
+                self.assertAlmostEqual(interval.lower, 1 - wilson(10 - passes, 10, confidence).upper, places=14)
+            self.assertEqual(wilson(0, 10, confidence).lower, 0)
+            self.assertEqual(wilson(10, 10, confidence).upper, 1)
+
     def test_published_wilson_reference(self) -> None:
         self.assertAlmostEqual(wilson(26, 200, 0.9).lower, 0.09577, places=5)
         interval = wilson(10, 100)

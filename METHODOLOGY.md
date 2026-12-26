@@ -57,6 +57,19 @@ tests, ranking, power analysis, hierarchical bootstrap, IRT or superiority claim
 
 ## Validity and provenance
 
+Wilson intervals use the lower-tail normal quantile by symmetry to avoid rounding
+the upper-tail probability to one at extreme confidence levels. All-failure lower
+bounds are exactly zero and all-pass upper bounds exactly one. Numerical tests
+compare against an `erfc`-based quantile search and high-precision decimal roots of
+the score quadratic. These checks cover arithmetic, not nominal coverage under an
+invalid sampling design. The CLI still uses 95% intervals only with an explicit
+independence assertion; arbitrary confidence is exposed through the Python API.
+Numerical corrections may change final digits and therefore report IDs across
+Bencher revisions; retain the software revision when reproducing reports.
+The formula was rechecked against the
+[NIST handbook](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm)
+on 2026-12-26. No inference assumptions or interval method were changed.
+
 `bencher audit` identifies exactly repeated dataset prompts and reports affected
 task IDs without including prompt text. It supports reviewing sampling design;
 absence of exact repeats does not establish independence, and findings do not

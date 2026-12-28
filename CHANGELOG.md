@@ -34,6 +34,8 @@
   linear scans, preserving exact-match and failed-attempt semantics.
 - Stabilized Wilson quantiles near confidence one and made all-failure/all-pass
   boundary endpoints exact, with independent numerical reference tests.
+- Added an SDK Holm p-value adjustment utility with explicit bounded families,
+  original ordering and closed-testing reference fixtures.
 
 Provider execution, sandboxed harnesses, validated generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

@@ -33,6 +33,7 @@ No scientifically validated official benchmark or model leaderboard is available
 - Per-task and per-trial scores; descriptive mean accuracy across tasks.
 - Explicit attempt records retaining errors, timeouts and cancellations in denominators.
 - Optional per-trial Wilson intervals with an explicit independence assertion.
+- SDK Holm adjustment for an explicitly supplied family of valid p-values.
 - Reproducible reports containing input hashes and software/environment versions.
 - Optional condition manifests recording declared model, harness, tools and budgets.
 - Read-only Ollama discovery and advertised-capability inspection through a loopback endpoint.

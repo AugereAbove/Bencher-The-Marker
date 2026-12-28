@@ -57,6 +57,29 @@ tests, ranking, power analysis, hierarchical bootstrap, IRT or superiority claim
 
 ## Validity and provenance
 
+The Python API `bencher.stats.holm_adjust(p_values)` implements Holm's step-down
+family-wise adjustment for one explicitly supplied family. It accepts a sequence
+of 1–100,000 finite numeric p-values in `[0, 1]`, rejects booleans and invalid or
+missing values, and returns a tuple in original hypothesis order without mutating
+the input. Family size is exactly the supplied sequence length. Values are sorted,
+multiplied by the number of remaining hypotheses, made nondecreasing by cumulative
+maxima and capped at one. Ties receive equal adjusted values.
+
+For example, `holm_adjust([0.01, 0.04, 0.03, 0.002])` returns approximately
+`(0.03, 0.06, 0.06, 0.008)`. Compare adjusted values to a prespecified family-wise
+alpha; the utility does not choose alpha, run hypothesis tests or declare winners.
+It is not applied automatically to reports or Wilson intervals. Raw p-values must
+come from appropriate valid tests; adjustment cannot repair confounding, invalid
+sampling or selectively omitted comparisons. Define the family before inspecting
+results and retain hypothesis labels alongside the returned ordering. Missing tests
+must be resolved by the experimental protocol, not silently dropped.
+
+The method was checked against the official
+[R p.adjust documentation](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html)
+on 2026-12-28. Tests compare against closed Bonferroni testing over every nonempty
+subset for small families, plus hand calculations, ties and ordering properties.
+This verifies the adjustment utility, not the validity of any model comparison.
+
 Wilson intervals use the lower-tail normal quantile by symmetry to avoid rounding
 the upper-tail probability to one at extreme confidence levels. All-failure lower
 bounds are exactly zero and all-pass upper bounds exactly one. Numerical tests

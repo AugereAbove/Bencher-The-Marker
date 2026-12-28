@@ -61,6 +61,10 @@ Session 15 fixes Wilson quantile rounding near confidence one and validates boun
 against independent numerical references. Statistical sampling assumptions and the
 remaining comparative statistics backlog are unchanged.
 
+Session 16 adds an SDK Holm adjustment utility with bounded explicit families,
+invalid-value rejection and closed-testing reference fixtures. Hypothesis tests,
+comparison workflows and automatic correction provenance remain planned.
+
 Next: extend one execution adapter with capability/billing provenance, isolation
 and automatic attempt capture before expanding integration breadth.
 
@@ -103,7 +107,8 @@ Distinguish local inference from cloud-backed CLI execution in reports.
 
 ## Scientific and security backlog
 
-Planned statistics: paired tests, effect sizes, multiple-comparison corrections,
+The SDK implements Holm adjustment for supplied p-values. Planned statistics:
+paired tests, effect sizes, additional multiple-comparison methods and integration,
 hierarchical bootstrap, power analysis, item response theory, inter-rater agreement,
 test-retest reliability, calibration and ranking stability. Implement each against
 explicit experimental designs and independent numerical references.

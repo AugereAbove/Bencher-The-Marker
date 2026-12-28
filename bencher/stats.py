@@ -1,9 +1,10 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 import math
 from statistics import NormalDist, fmean
 
 from bencher.core import Evaluation
-from bencher.protocol import AttemptStatus
+from bencher.protocol import MAX_ITEMS, AttemptStatus
 
 
 @dataclass(frozen=True)
@@ -79,6 +80,20 @@ def wilson(passes: int, total: int, confidence: float = 0.95) -> Interval:
     lower = 0.0 if passes == 0 else max(0.0, center - radius)
     upper = 1.0 if passes == total else min(1.0, center + radius)
     return Interval("wilson-score", confidence, lower, upper, "task within one trial", "independent tasks sampled from a common target population")
+
+
+def holm_adjust(p_values: Sequence[float]) -> tuple[float, ...]:
+    count = len(p_values)
+    if not 1 <= count <= MAX_ITEMS:
+        raise ValueError("expected a nonempty bounded p-value family")
+    if any(isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1 for value in p_values):
+        raise ValueError("p-values must be finite numbers between zero and one")
+    adjusted = [0.0] * count
+    previous = 0.0
+    for rank, (index, value) in enumerate(sorted(enumerate(p_values), key=lambda item: item[1])):
+        previous = max(previous, min(1.0, (count - rank) * value))
+        adjusted[index] = previous
+    return tuple(adjusted)
 
 
 def summarize(evaluation: Evaluation, assume_independent_tasks: bool = False) -> Summary:

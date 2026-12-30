@@ -36,6 +36,8 @@
   boundary endpoints exact, with independent numerical reference tests.
 - Added an SDK Holm p-value adjustment utility with explicit bounded families,
   original ordering and closed-testing reference fixtures.
+- Added SDK binary Brier scoring with strict probability/outcome pairing and
+  published-example and exact-rational reference tests.
 
 Provider execution, sandboxed harnesses, validated generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

@@ -34,6 +34,7 @@ No scientifically validated official benchmark or model leaderboard is available
 - Explicit attempt records retaining errors, timeouts and cancellations in denominators.
 - Optional per-trial Wilson intervals with an explicit independence assertion.
 - SDK Holm adjustment for an explicitly supplied family of valid p-values.
+- SDK binary Brier scoring for aligned probability forecasts and boolean outcomes.
 - Reproducible reports containing input hashes and software/environment versions.
 - Optional condition manifests recording declared model, harness, tools and budgets.
 - Read-only Ollama discovery and advertised-capability inspection through a loopback endpoint.

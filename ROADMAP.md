@@ -65,6 +65,10 @@ Session 16 adds an SDK Holm adjustment utility with bounded explicit families,
 invalid-value rejection and closed-testing reference fixtures. Hypothesis tests,
 comparison workflows and automatic correction provenance remain planned.
 
+Session 17 adds SDK binary Brier scoring with strict aligned inputs and published
+and exact-rational reference fixtures. Forecast collection, calibration analysis,
+uncertainty estimates and report integration remain planned.
+
 Next: extend one execution adapter with capability/billing provenance, isolation
 and automatic attempt capture before expanding integration breadth.
 

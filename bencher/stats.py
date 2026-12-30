@@ -82,6 +82,17 @@ def wilson(passes: int, total: int, confidence: float = 0.95) -> Interval:
     return Interval("wilson-score", confidence, lower, upper, "task within one trial", "independent tasks sampled from a common target population")
 
 
+def binary_brier_score(probabilities: Sequence[float], outcomes: Sequence[bool]) -> float:
+    count = len(probabilities)
+    if not 1 <= count <= MAX_ITEMS or len(outcomes) != count:
+        raise ValueError("expected aligned nonempty bounded forecasts and outcomes")
+    if any(isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 1 for value in probabilities):
+        raise ValueError("probabilities must be finite numbers between zero and one")
+    if any(type(outcome) is not bool for outcome in outcomes):
+        raise ValueError("outcomes must be booleans")
+    return math.fsum((probability - int(outcome)) ** 2 for probability, outcome in zip(probabilities, outcomes, strict=True)) / count
+
+
 def holm_adjust(p_values: Sequence[float]) -> tuple[float, ...]:
     count = len(p_values)
     if not 1 <= count <= MAX_ITEMS:

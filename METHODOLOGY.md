@@ -57,6 +57,30 @@ tests, ranking, power analysis, hierarchical bootstrap, IRT or superiority claim
 
 ## Validity and provenance
 
+The SDK `bencher.stats.binary_brier_score(probabilities, outcomes)` returns the
+mean of `(p - y) ** 2` using the binary `[0, 1]` convention. Probabilities refer to
+one explicitly defined positive event; outcomes must be booleans (`True` means
+that event occurred). Both sequences must have the same length, from 1 to 100,000.
+Probabilities must be finite numbers in `[0, 1]`; boolean probabilities, numeric
+outcome codes, missing values and length mismatches are rejected rather than
+coerced, clipped or dropped. The inputs are not modified.
+
+For example, `binary_brier_score([0.1, 0.9, 0.8, 0.3], [False, True, True, False])`
+is approximately `0.0375`, matching the official
+[scikit-learn reference](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html)
+reviewed on 2026-12-30. This is the binary score, not the unscaled multiclass score.
+Tests additionally compare small families with exact-rational calculations.
+
+Lower values indicate better forecast accuracy on the same aligned observations,
+event definition and scoring convention. This scalar does not isolate calibration,
+provide uncertainty estimates or establish significant superiority. It applies
+equal weight to each supplied observation; repeated trials or selective omission of
+failures can change that weighting. Define forecast collection, event labels,
+missing-attempt handling and sampling units before scoring. The API cannot verify
+alignment or whether forecasts were recorded before outcomes were known. Forecast
+file schemas, automatic collection, calibration curves and evaluation-report
+integration remain planned; no probabilities are inferred from saved answer text.
+
 The Python API `bencher.stats.holm_adjust(p_values)` implements Holm's step-down
 family-wise adjustment for one explicitly supplied family. It accepts a sequence
 of 1–100,000 finite numeric p-values in `[0, 1]`, rejects booleans and invalid or

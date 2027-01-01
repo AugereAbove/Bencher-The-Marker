@@ -35,6 +35,7 @@ No scientifically validated official benchmark or model leaderboard is available
 - Optional per-trial Wilson intervals with an explicit independence assertion.
 - SDK Holm adjustment for an explicitly supplied family of valid p-values.
 - SDK binary Brier scoring for aligned probability forecasts and boolean outcomes.
+- SDK exact conditional McNemar p-values from supplied discordant-pair counts.
 - Reproducible reports containing input hashes and software/environment versions.
 - Optional condition manifests recording declared model, harness, tools and budgets.
 - Read-only Ollama discovery and advertised-capability inspection through a loopback endpoint.
@@ -150,8 +151,9 @@ System and condition identifiers are unverified user declarations.
 
 Confidence intervals are absent by default. `--assume-independent-tasks` enables
 95% Wilson intervals within each trial under the stated sampling assumption. Repeated
-trials do not become independent tasks. No significance tests, rankings or automated
-comparisons are implemented. See [METHODOLOGY.md](METHODOLOGY.md).
+trials do not become independent tasks. An SDK McNemar utility accepts supplied
+discordant counts; rankings and automated comparisons remain unimplemented.
+See [METHODOLOGY.md](METHODOLOGY.md).
 
 The evaluator treats inputs as data and executes no response code. It is not a
 sandbox for model execution or community harnesses. Reports require filesystem

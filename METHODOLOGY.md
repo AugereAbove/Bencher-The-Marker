@@ -52,10 +52,40 @@ The implementation follows the formula in the
 Tests include the published 26/200 example, boundary counts, complementary proportions
 and invalid inputs. Statistical test selection must depend on experimental design;
 [Dror et al. (2018)](https://aclanthology.org/P18-1128/) is an initial research reference
-for the planned comparison subsystem. Bencher currently performs no significance
-tests, ranking, power analysis, hierarchical bootstrap, IRT or superiority claims.
+for the planned comparison subsystem. The SDK provides an exact conditional McNemar
+p-value utility; the CLI does not apply significance tests or rank systems. Power
+analysis, hierarchical bootstrap and IRT remain planned, and no superiority is claimed.
 
 ## Validity and provenance
+
+The SDK `bencher.stats.mcnemar_exact(left_only, right_only)` returns the two-sided
+exact conditional McNemar p-value. `left_only` counts matched observations where
+the left system passed and the right failed; `right_only` counts the reverse.
+Both must be nonnegative integers (not booleans), with at most 100,000 discordant
+pairs in total. The utility returns `min(1, 2 * P[X <= min(b, c)])` for
+`X ~ Binomial(b + c, 0.5)`, using integer binomial coefficients before final float
+conversion. It uses no continuity correction or large-sample approximation.
+
+For example, `mcnemar_exact(1, 7)` is `0.0703125`. Zero discordances return `1.0`,
+which is not evidence of equivalence or adequate power. Extremely small exact
+probabilities can round to `0.0` in the float return type; that is numerical
+underflow, not an impossible event or infinitely strong evidence. No log-p-value,
+effect size, confidence interval or automatic significance decision is returned.
+
+Use only with genuinely matched binary observations and independent sampling units
+across pairs. Repeated trials, related task families and unequal conditions require
+an appropriate experimental design; do not treat all task/trial records as
+independent pairs. The function cannot verify alignment, conditions, grader validity
+or the supplied counts, and concordant-pair totals are not supplied. Specify the
+comparison family and alpha before analysis and apply multiple-comparison handling
+where applicable. Report effect sizes and uncertainty separately; a p-value does
+not establish practical importance or model superiority.
+
+The exact-binomial interpretation was checked against official
+[statsmodels documentation](https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html)
+on 2027-01-01. Tests compare against exhaustive equally likely discordant-direction
+assignments for small counts. This SDK utility is not automatically applied to
+evaluation reports; aligned comparison workflows remain planned.
 
 The SDK `bencher.stats.binary_brier_score(probabilities, outcomes)` returns the
 mean of `(p - y) ** 2` using the binary `[0, 1]` convention. Probabilities refer to

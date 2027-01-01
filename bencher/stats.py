@@ -82,6 +82,21 @@ def wilson(passes: int, total: int, confidence: float = 0.95) -> Interval:
     return Interval("wilson-score", confidence, lower, upper, "task within one trial", "independent tasks sampled from a common target population")
 
 
+def mcnemar_exact(left_only: int, right_only: int) -> float:
+    if type(left_only) is not int or type(right_only) is not int or left_only < 0 or right_only < 0:
+        raise ValueError("discordant counts must be nonnegative integers")
+    total = left_only + right_only
+    if total > MAX_ITEMS:
+        raise ValueError("discordant pair count exceeds limit")
+    if abs(left_only - right_only) <= 1:
+        return 1.0
+    term = tail = 1
+    for index in range(1, min(left_only, right_only) + 1):
+        term = term * (total - index + 1) // index
+        tail += term
+    return min(1.0, (2 * tail) / (1 << total))
+
+
 def binary_brier_score(probabilities: Sequence[float], outcomes: Sequence[bool]) -> float:
     count = len(probabilities)
     if not 1 <= count <= MAX_ITEMS or len(outcomes) != count:

@@ -41,6 +41,7 @@ conformance evidence. Current tests cover only the mechanisms that exist.
 | S034 | Wilson calculations must handle representable confidence boundaries without invalid quantiles | Numerical fixtures use an independent erfc quantile search and decimal score roots, with finite ordered bounds, complement symmetry and exact boundary endpoints |
 | S035 | Multiple-comparison adjustment must preserve the declared family and hypothesis ordering | Holm tests compare small families against closed testing and check ties, permutations, bounds and rejection of missing/non-finite values |
 | S036 | Binary forecast scoring must preserve explicit event semantics and reject incomplete pairs | Brier tests compare published and rational references, check complement/order invariance and bounds, and reject missing, non-finite, misaligned or coerced inputs |
+| S037 | Exact paired-test utilities must disclose sampling assumptions and numerical limits | McNemar tests compare exhaustive discordant-direction assignments and check hand calculations, symmetry, count limits and large-count overflow/underflow behavior |
 
 Run the conformance checks with `python -m unittest tests.test_standards -v` or the
 full test suite. The comment scan covers tracked and non-ignored untracked Python

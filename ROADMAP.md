@@ -69,6 +69,10 @@ Session 17 adds SDK binary Brier scoring with strict aligned inputs and publishe
 and exact-rational reference fixtures. Forecast collection, calibration analysis,
 uncertainty estimates and report integration remain planned.
 
+Session 18 adds the exact conditional McNemar SDK utility with bounded discordant
+counts and exhaustive small-sample reference tests. Matched report comparisons,
+effect sizes and dependence-aware analysis remain planned.
+
 Next: extend one execution adapter with capability/billing provenance, isolation
 and automatic attempt capture before expanding integration breadth.
 
@@ -111,8 +115,9 @@ Distinguish local inference from cloud-backed CLI execution in reports.
 
 ## Scientific and security backlog
 
-The SDK implements Holm adjustment for supplied p-values. Planned statistics:
-paired tests, effect sizes, additional multiple-comparison methods and integration,
+The SDK implements Holm adjustment, binary Brier scoring and exact conditional
+McNemar p-values. Planned statistics: other paired tests, effect sizes,
+additional multiple-comparison methods and integration,
 hierarchical bootstrap, power analysis, item response theory, inter-rater agreement,
 test-retest reliability, calibration and ranking stability. Implement each against
 explicit experimental designs and independent numerical references.

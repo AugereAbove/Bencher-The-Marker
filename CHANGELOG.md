@@ -38,6 +38,8 @@
   original ordering and closed-testing reference fixtures.
 - Added SDK binary Brier scoring with strict probability/outcome pairing and
   published-example and exact-rational reference tests.
+- Added exact conditional McNemar p-values for bounded discordant-pair counts,
+  with exhaustive small-sample reference tests and explicit numerical limits.
 
 Provider execution, sandboxed harnesses, validated generated benchmarks, comparative statistics,
 Studio and official benchmark validation remain planned.

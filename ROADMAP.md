@@ -73,6 +73,10 @@ Session 18 adds the exact conditional McNemar SDK utility with bounded discordan
 counts and exhaustive small-sample reference tests. Matched report comparisons,
 effect sizes and dependence-aware analysis remain planned.
 
+Session 19 adds descriptive paired evaluation summaries with strict task/trial
+alignment and retained failures. Condition equivalence and shared grading provenance
+remain unverified; automated inference and comparison report workflows are planned.
+
 Next: extend one execution adapter with capability/billing provenance, isolation
 and automatic attempt capture before expanding integration breadth.
 

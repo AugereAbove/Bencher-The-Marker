@@ -8,6 +8,7 @@ Bencher currently uses a single Python package with no runtime dependencies.
 | Condition provenance | `conditions.py`: declared execution settings with strict parsing and identity binding in reports |
 | Adapter metadata | `adapters/ollama.py`: bounded read-only loopback discovery and advertised-capability inspection |
 | Bencher Core | `core.py`: dataset alignment, balanced trials and exact grading with per-task accepted-answer hash lookups |
+| Paired summaries | `comparison.py`: aligned descriptive counts and task-averaged score differences; equivalence and grading provenance remain unverified |
 | Bencher CLI | `cli.py`, `__main__.py`: evaluate, coverage, audit, forge/verify, Ollama discovery and inspection commands |
 | Bencher Stats | `stats.py`: descriptive summaries, conditional Wilson intervals, SDK Holm adjustment, binary Brier scoring and exact McNemar p-values |
 | Bencher Registry | `taxonomy.py`, `taxonomy.json`: versioned capability identifiers |

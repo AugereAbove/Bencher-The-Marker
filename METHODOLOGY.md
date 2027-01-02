@@ -58,6 +58,32 @@ analysis, hierarchical bootstrap and IRT remain planned, and no superiority is c
 
 ## Validity and provenance
 
+The SDK `bencher.comparison.paired_summary(left, right)` accepts two valid Core
+evaluations and returns descriptive paired results. Complete dataset records,
+condition labels and declared trial plans must match. Scores are paired by task
+ID and trial ID regardless of input order; missing, duplicate, empty, unbalanced
+or mismatched pair sets are rejected. Both evaluations must cover every dataset task.
+
+The result includes `both_pass`, `left_only`, `right_only`, `both_fail`, separate
+failed-attempt counts, paired-attempt count, unique task count and per-task accuracy
+deltas. Every failed attempt remains a non-pass. Each task delta averages
+`left_pass - right_pass` over its matched trials; `macro_task_accuracy_delta` averages
+those task deltas equally. Positive means higher observed accuracy on the left.
+It is a descriptive difference, without uncertainty estimates or a practical
+importance threshold. Repeated trials do not increase the unique task count.
+
+`conditions_verified`, `identities_verified` and `grading_verified` remain `false`.
+Matching labels do not establish equivalent budgets, harnesses or tool assistance.
+Evaluation records do not bind answer-key provenance: the caller must establish
+consistent grading and retain the original inputs and reports. The utility expects
+valid evaluations from Core; direct dataclass construction must preserve score/status
+invariants. It neither regrades inputs nor authenticates their origin.
+
+No p-value is automatically calculated. In particular, aggregated task/trial
+discordance counts are not necessarily independent pairs eligible for McNemar's
+test. Define sampling units and dependence handling before inference. No comparison
+CLI, report-loading workflow or comparative release approval gate is implemented.
+
 The SDK `bencher.stats.mcnemar_exact(left_only, right_only)` returns the two-sided
 exact conditional McNemar p-value. `left_only` counts matched observations where
 the left system passed and the right failed; `right_only` counts the reverse.
